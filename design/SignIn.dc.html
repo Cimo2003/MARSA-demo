@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MARSA: log in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F6F7FB}
+.m *{box-sizing:border-box}.m :focus-visible{outline:2px solid #2F5BFF;outline-offset:3px}
+.field:focus{border-color:#2F5BFF !important;outline:none;box-shadow:0 0 0 3px rgb(47 91 255 / .15)}
+.field::placeholder{color:#9AA4BF}
+.btn{transition:background-color .15s ease}.btn:hover{filter:brightness(1.08)}
+.chip{transition:box-shadow .15s ease}.chip:hover{box-shadow:inset 0 0 0 1.5px #0B1533 !important}
+.ddopt:hover{background:#F3F5FB !important}.ddbtn:hover{border-color:#9AA4BF !important}
+.ghost:hover{box-shadow:inset 0 0 0 1.5px #0B1533 !important}
+.lsw button:hover{color:#0B1533 !important}[dir=rtl] .flip{transform:scaleX(-1)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.su{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:100vh}
+.dotsd{background-image:radial-gradient(#1F2B57 1px,transparent 1.3px);background-size:16px 16px}
+[lang=ar],[lang=ar] *{letter-spacing:0 !important}.m .wm{letter-spacing:.1em !important}.m[lang=ar] h1,.m[lang=ar] h2{line-height:1.3 !important}
+@media (max-width:980px){.su{grid-template-columns:1fr}.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.side{min-height:auto !important}.sideSteps{display:none !important}}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+@media (max-width:560px){.side{padding:20px !important;gap:14px !important}.side h1{font-size:30px !important}.side p{font-size:16px !important}.side > div{margin:0 !important;gap:8px !important}}
+</style>
+</helmet>
+<div class="m" dir="{{pdir}}" lang="{{pl}}" style="font-family: 'Alexandria', 'Noto Kufi Arabic', system-ui, sans-serif; color: #0B1533; background: #F6F7FB; -webkit-font-smoothing: antialiased; font-size: 17px; line-height: {{plh}}">
+<div class="su">
+<aside class="side dotsd" style="background-color: #0A1029; color: #FFFFFF; padding: clamp(24px, 4vw, 56px); display: flex; flex-direction: column; gap: 40px; min-height: 100vh">
+<a href="Main.dc.html" aria-label="{{c.home}}" style="display: inline-flex; align-items: center; gap: 12px; color: #FFFFFF; text-decoration: none; align-self: flex-start"><svg viewBox="18 64 220 122" width="40" height="22" aria-hidden="true"><path fill="#FFFFFF" d="M146.87 72.71C148.86 69.26 152.54 67.13 156.53 67.13C160.52 67.13 164.21 69.26 166.2 72.71L208.73 146.37C200.89 150.37 195.52 158.53 195.52 167.93C195.52 170.41 195.89 172.8 196.58 175.05H95.84C94.18 175.05 92.64 174.16 91.81 172.72C90.98 171.29 90.98 169.51 91.81 168.07ZM76.16 72.71C78.15 69.26 81.84 67.13 85.83 67.13C89.82 67.13 93.5 69.26 95.5 72.71L115.81 107.9L77.04 175.05H25.13C23.47 175.05 21.93 174.16 21.1 172.72C20.27 171.29 20.27 169.51 21.1 168.07Z"></path><circle cx="219.7" cy="167.93" r="15.8" fill="#6F8BFF"></circle></svg><span class="wm" style="font-weight: 500; letter-spacing: 0.1em; font-size: 17px">MARSA</span></a>
+<div style="display: flex; flex-direction: column; gap: 18px; margin-top: auto; margin-bottom: auto">
+<h1 style="margin: 0; font-weight: 600; font-size: clamp(36px, 3.6vw, 54px); line-height: 1.05; letter-spacing: -0.04em">{{c.h1}}</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #AEB9D8; max-width: 26em">{{c.lede}}</p>
+</div>
+</aside>
+<main style="padding: clamp(20px, 4vw, 56px) clamp(20px, 5vw, 80px); display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 8px; color: #5B6787; text-decoration: none; font-size: 15px"><svg class="flip" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"></path></svg>{{c.back}}</a>
+<div class="lsw" role="group" aria-label="{{c.langAria}}" style="display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #EEF1FA"><sc-for list="{{pageLangs}}" as="l" hint-placeholder-count="3"><button type="button" onClick="{{l.pick}}" aria-pressed="{{l.pressed}}" aria-label="{{l.name}}" style="font: inherit; font-size: 14px; font-weight: 500; min-width: 40px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; cursor: pointer; background: {{l.bg}}; color: {{l.fg}}; box-shadow: {{l.sh}}">{{l.short}}</button></sc-for></div>
+</div>
+<div style="max-width: 460px; width: 100%; margin: 0 auto; padding-top: clamp(28px, 6vh, 80px)">
+<sc-if value="{{notSent}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 28px"><h2 style="margin: 0; font-size: clamp(28px, 2.6vw, 38px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15">{{c.formH}}</h2><p style="margin: 0; color: #5B6787">{{c.formP}}</p></div>
+<form onSubmit="{{submit}}" novalidate="" style="display: flex; flex-direction: column; gap: 20px">
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 14.5px; font-weight: 500"><span>{{c.fId}}</span><input class="field" name="username" value="{{v.id}}" onChange="{{on.id}}" autocomplete="username" dir="ltr" placeholder="{{c.fIdPh}}" style="font: inherit; font-size: 16px; color: #0B1533; background: #FFFFFF; border: 1px solid #D5DBEA; border-radius: 9px; min-height: 50px; padding: 0 14px; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 14.5px; font-weight: 500"><span style="display: flex; justify-content: space-between; align-items: baseline"><span>{{c.fPw}}</span><a href="ForgotPassword.dc.html" style="color: #2F5BFF; font-size: 14px; font-weight: 500; text-decoration: none">{{c.forgot}}</a></span><span dir="ltr" style="position: relative; display: block"><input class="field" name="password" type="{{pwType}}" value="{{v.password}}" onChange="{{on.password}}" autocomplete="current-password" style="font: inherit; font-size: 16px; color: #0B1533; background: #FFFFFF; border: 1px solid #D5DBEA; border-radius: 9px; min-height: 50px; padding: 0 14px; width: 100%; padding-inline-end: 84px"><button type="button" onClick="{{togglePw}}" aria-pressed="{{pwShownS}}" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: inherit; font-size: 14px; font-weight: 500; min-height: 38px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: #2F5BFF; cursor: pointer">{{pwBtn}}</button></span></label>
+<label style="display: flex; gap: 12px; align-items: center; font-size: 15px; color: #33405F; cursor: pointer"><input type="checkbox" name="remember" checked="{{remember}}" onChange="{{toggleRemember}}" style="width: 20px; height: 20px; margin: 0; accent-color: #2F5BFF; flex: none"><span>{{c.remember}}</span></label>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="padding: 12px 14px; border-radius: 10px; background: #FFF1F1; color: #A12828; font-size: 15px">{{errText}}</div></sc-if>
+<button type="submit" class="btn" style="font: inherit; font-size: 17px; font-weight: 500; min-height: 54px; padding: 0 30px; border: 0; border-radius: 10px; background: #2F5BFF; color: #FFFFFF; cursor: pointer; margin-top: 4px">{{c.send}}</button>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; color: #5B6787; font-size: 14px; padding: 2px 0"><span style="flex: 1; height: 1px; background: #E3E7F1"></span>{{c.orEmail}}<span style="flex: 1; height: 1px; background: #E3E7F1"></span></div><div style="display: flex; flex-direction: column; gap: 10px"><div data-dc-group="" style="box-sizing: border-box; display: flex; flex-direction: row; gap: 10px; justify-content: normal; align-items: normal"><button type="button" class="ghost" onClick="{{oauthGoogle}}" style="font: inherit; font-size: 16px; font-weight: 500; min-height: 52px; padding: 0 18px; border: 0; border-radius: 10px; background: #FFFFFF; color: #0B1533; cursor: pointer; box-shadow: inset 0 0 0 1px #D5DBEA; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="flex: none"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"></path><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"></path><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"></path><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"></path></svg><span>{{c.withGoogle}}</span></button><button type="button" class="ghost" onClick="{{oauthFacebook}}" style="font: inherit; font-size: 16px; font-weight: 500; min-height: 52px; padding: 0 18px; border: 0; border-radius: 10px; background: #FFFFFF; color: #0B1533; cursor: pointer; box-shadow: inset 0 0 0 1px #D5DBEA; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%"><svg width="20" height="20" viewBox="0 0 24 24" fill="#0866FF" aria-hidden="true" style="flex: none"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"></path></svg><span>{{c.withFacebook}}</span></button></div><button type="button" class="ghost" onClick="{{oauthApple}}" style="font: inherit; font-size: 16px; font-weight: 500; min-height: 52px; padding: 0 18px; border: 0; border-radius: 10px; background: #FFFFFF; color: #0B1533; cursor: pointer; box-shadow: inset 0 0 0 1px #D5DBEA; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%"><svg width="20" height="20" viewBox="0 0 24 24" fill="#000000" aria-hidden="true" style="flex: none"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"></path></svg><span>{{c.withApple}}</span></button></div><sc-if value="{{hasOauth}}" hint-placeholder-val="{{false}}"></sc-if>
+
+<p style="margin: 0; text-align: center; font-size: 15px; color: #5B6787">{{c.noAcc}} <a href="SignUp.dc.html" style="color: #2F5BFF; font-weight: 500">{{c.create}}</a></p>
+</form>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{false}}">
+<div role="status" style="display: flex; flex-direction: column; gap: 18px; padding-top: 20px">
+<span style="width: 56px; height: 56px; border-radius: 16px; background: #EEF1FA; display: grid; place-items: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F5BFF" stroke-width="2"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<h2 style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15">{{c.doneH}}</h2>
+<p style="margin: 0; font-size: 17px; color: #5B6787; line-height: 1.6">{{c.doneP}}</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><a class="btn" href="StorePicker.dc.html" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 10px; background: #2F5BFF; color: #FFFFFF; text-decoration: none; font-weight: 500">{{c.toDash}}</a><button type="button" class="ghost" onClick="{{again}}" style="font: inherit; min-height: 52px; padding: 0 20px; border: 0; border-radius: 10px; background: #FFFFFF; color: #0B1533; cursor: pointer; box-shadow: inset 0 0 0 1px #D5DBEA">{{c.back2}}</button></div>
+</div>
+</sc-if>
+
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { pl: 'en', v: { id: '', password: '' }, pw: false, remember: true, sent: false, err: [], oauth: '' };
+  }
+  renderVals() {
+    const P = this.state.pl, PI = { en: 0, fr: 1, ar: 2 }[P];
+    const C = {
+      home: ['MARSA home', 'Accueil MARSA', 'الصفحة الرئيسية لمرسى'],
+      back: ['Back to the site', 'Retour au site', 'العودة إلى الموقع'],
+      langAria: ['Page language', 'Langue de la page', 'لغة الصفحة'],
+      h1: ['Welcome back', 'Content de vous revoir', 'مرحبًا بعودتك'],
+      lede: ['Your orders, stock and assistant are where you left them.', 'Vos commandes, votre stock et votre assistant vous attendent.', 'طلباتك ومخزونك ومساعدك في انتظارك.'],
+      formH: ['Log in to MARSA', 'Connexion à MARSA', 'تسجيل الدخول إلى مرسى'],
+      formP: ['Use the email or phone number of your account.', 'Utilisez l’e-mail ou le téléphone de votre compte.', 'استعمل البريد الإلكتروني أو رقم الهاتف الخاص بحسابك.'],
+      withGoogle: ['Google', 'Google', 'Google'], withFacebook: ['Facebook', 'Facebook', 'Facebook'], withApple: ['Apple', 'Apple', 'Apple'],
+      orEmail: ['or', 'ou', 'أو'],
+      oauthNoteG: ['Google would open here to confirm it’s you.', 'Google s’ouvrirait ici pour confirmer que c’est vous.', 'ستفتح Google هنا للتأكد من هويتك.'],
+      oauthNoteF: ['Facebook would open here to confirm it’s you.', 'Facebook s’ouvrirait ici pour confirmer que c’est vous.', 'ستفتح Facebook هنا للتأكد من هويتك.'], oauthNoteA: ['Apple would open here to confirm it’s you.', 'Apple s’ouvrirait ici pour confirmer que c’est vous.', 'ستفتح Apple هنا للتأكد من هويتك.'],
+      fId: ['Email or phone', 'E-mail ou téléphone', 'البريد الإلكتروني أو الهاتف'], fIdPh: ['you@example.com or 05XX XX XX XX', 'vous@exemple.com ou 05XX XX XX XX', 'you@example.com'],
+      fPw: ['Password', 'Mot de passe', 'كلمة المرور'], forgot: ['Forgot it?', 'Oublié ?', 'نسيتها؟'],
+      show: ['Show', 'Afficher', 'إظهار'], hide: ['Hide', 'Masquer', 'إخفاء'],
+      remember: ['Keep me logged in on this device', 'Rester connecté sur cet appareil', 'إبقائي متصلًا على هذا الجهاز'],
+      send: ['Log in', 'Se connecter', 'تسجيل الدخول'],
+      noAcc: ['New to MARSA?', 'Nouveau sur MARSA ?', 'جديد على مرسى؟'], create: ['Create an account', 'Créer un compte', 'أنشئ حسابًا'],
+      errIntro: ['Please check:', 'Merci de vérifier :', 'يرجى التحقق من:'],
+      doneH: ['Welcome back, Lina', 'Content de vous revoir, Lina', 'مرحبًا بعودتك يا لينا'],
+      doneP: ['Choose the store you want to work on.', 'Choisissez la boutique sur laquelle travailler.', 'اختر المتجر الذي تريد العمل عليه.'],
+      toDash: ['Choose my store', 'Choisir ma boutique', 'اختر متجري'], back2: ['Back', 'Retour', 'رجوع']
+    };
+    const c = {};
+    for (const k in C) c[k] = PI === 1 ? C[k][1].replace(/ ([?!:;»])/g, '\u202f$1') : C[k][PI];
+    const PLANGS = [{ code: 'en', short: 'EN', name: 'English' }, { code: 'ar', short: 'ع', name: 'العربية' }, { code: 'fr', short: 'FR', name: 'Français' }];
+    const V = this.state.v, err = this.state.err;
+    const setV = (k) => (e) => this.setState({ v: { ...this.state.v, [k]: e.target.value } });
+    const id = V.id.trim(), idOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id) || id.replace(/\D/g, '').length >= 9;
+    const names = { fId: c.fId, fPw: c.fPw };
+    return {
+      c, pl: P, pdir: P === 'ar' ? 'rtl' : 'ltr', plh: P === 'ar' ? '1.75' : '1.5',
+      pageLangs: PLANGS.map((x) => ({ ...x, pressed: x.code === P ? 'true' : 'false', bg: x.code === P ? '#FFFFFF' : 'transparent', fg: x.code === P ? '#0B1533' : '#5B6787', sh: x.code === P ? '0 1px 3px rgb(11 21 51 / .15)' : 'none', pick: () => this.setState({ pl: x.code }) })),
+      v: V, on: { id: setV('id'), password: setV('password') },
+      pwType: this.state.pw ? 'text' : 'password', pwShownS: this.state.pw ? 'true' : 'false', pwBtn: this.state.pw ? c.hide : c.show, togglePw: () => this.setState({ pw: !this.state.pw }),
+      remember: this.state.remember, toggleRemember: (e) => this.setState({ remember: e.target.checked }),
+      hasOauth: !!this.state.oauth, oauthNote: this.state.oauth === 'g' ? c.oauthNoteG : this.state.oauth === 'a' ? c.oauthNoteA : c.oauthNoteF, oauthApple: () => this.setState({ oauth: 'a' }), oauthGoogle: () => this.setState({ oauth: 'g' }), oauthFacebook: () => this.setState({ oauth: 'f' }),
+      hasErr: err.length > 0, errText: c.errIntro + ' ' + err.map((k) => PI === 2 ? names[k] : names[k].toLowerCase()).join(PI === 2 ? '، ' : ', ') + '.',
+      sent: this.state.sent, notSent: !this.state.sent,
+      submit: (e) => {
+        e.preventDefault();
+        const miss = [];
+        if (!idOk) miss.push('fId');
+        if (!V.password) miss.push('fPw');
+        this.setState(miss.length ? { err: miss } : { err: [], sent: true });
+      },
+      again: () => this.setState({ sent: false })
+    };
+  }
+}
+
+</script>
+</body>
+</html>
