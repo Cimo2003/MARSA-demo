@@ -1,6 +1,6 @@
 # MARSA demo
 
-A working investor demo of MARSA, built from the MARSA design canvas. It is a Next.js app with no backend: everything a visitor creates (account, stores, plan, language) is kept in their own browser.
+A working investor demo of MARSA. It is a Next.js app with no backend: everything a visitor creates (account, stores, plan, language) is kept in their own browser.
 
 ## Screens
 
@@ -40,12 +40,40 @@ Then open http://localhost:3000.
 
 Push this folder to a GitHub repository, then in Vercel choose **Add New Project**, import the repository and keep the defaults (framework: Next.js). No environment variables are needed.
 
+## Checks
+
+```
+npm run typecheck   # TypeScript
+npm run build       # production build
+npx prettier --write .   # formatting (sorts Tailwind classes too)
+```
+
 ## How it is built
 
-- `design/` holds the screens exactly as exported from the design canvas (`*.dc.html`).
-- `scripts/convert-design.mjs` turns each design file into a page under `app/`. Run `npm run convert` after replacing a design file. The pages in `app/` are generated, so edit the design files or the converter rather than the pages.
-- `components/dc.js` runs each screen's logic inside React.
-- `lib/demo.js` is the demo data layer (localStorage).
-- `public/img/` holds the product photos and the Yalidine logo used by the design.
+TypeScript, Tailwind CSS v4 and Next.js App Router. Pages are thin: each route in `app/` renders one screen component.
 
-Placeholders kept from the design: social links, phone, email, terms and privacy links are `#`, the payment account numbers are marked as samples on screen, and the store domain is `.marsa.dz`.
+```
+app/            routes (page.tsx per screen), layout, globals.css (Tailwind theme: colours, shadows, animations)
+components/
+  ui/           reusable pieces: Button, Field/Input, PasswordInput, CodeInput, Checkbox, SegmentedControl,
+                SelectMenu, RadioCard, StatusPill, StepProgress, Alert, Avatar, BrowserFrame…
+  layout/       AuthLayout, AppShell + SplitLayout, LanguageSwitch, OAuthButtons
+  icons/        line icons and brand icons (one file, all inline SVG)
+  brand/        MARSA logo
+  auth/         sign-in, sign-up, forgot password
+  onboarding/   store setup, plan and payment (plan/ is split into its parts)
+  stores/       store switcher
+  landing/      one file per landing section; data/ holds the sample numbers and map dots
+content/        all copy, one file per screen, each string as [English, French, Arabic]
+lib/
+  demo-store.ts the demo data layer (localStorage, shared between tabs, safe for server rendering)
+  i18n.ts       languages, number and money formatting
+  use-copy.ts   gives a screen its copy in the current language
+  validation.ts email, phone, password, store address rules
+  site.ts       placeholders in one place: links, store domain, max stores
+public/img/     product photos and the Yalidine logo
+```
+
+To change a text, edit the file in `content/`. To change a colour or shadow everywhere, edit the `@theme` block in `app/globals.css`.
+
+Placeholders: social links, phone, email, terms and privacy links are `#` (set them in `lib/site.ts`), the payment account numbers are marked as samples on screen (`content/plan.ts`), and the store domain is `.marsa.dz`.

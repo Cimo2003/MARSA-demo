@@ -1,0 +1,205 @@
+// Line icons (24px grid, stroke = currentColor) and brand icons.
+// Directional icons flip in right-to-left pages.
+import type { ReactNode, SVGProps } from 'react';
+import { cn } from '@/lib/cn';
+import { APPLE_PATH, FACEBOOK_PATH, GOOGLE_PATHS, INSTAGRAM_PATH, TIKTOK_PATH, WHATSAPP_PATH } from './paths';
+
+export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'children'> {
+  size?: number;
+}
+
+function line(paths: ReactNode, defaults: { strokeWidth?: number; flip?: boolean; viewBox?: string } = {}) {
+  function LineIcon({ size = 18, strokeWidth, className, ...rest }: IconProps) {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox={defaults.viewBox ?? '0 0 24 24'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={strokeWidth ?? defaults.strokeWidth ?? 1.8}
+        aria-hidden="true"
+        className={cn('flex-none', defaults.flip && 'rtl:-scale-x-100', className)}
+        {...rest}
+      >
+        {paths}
+      </svg>
+    );
+  }
+  return LineIcon;
+}
+
+// ---------- navigation ----------
+export const ChevronBackIcon = line(<path d="M15 5l-7 7 7 7" />, { flip: true });
+export const ChevronNextIcon = line(<path d="M9 5l7 7-7 7" />, { strokeWidth: 2, flip: true });
+export const ArrowNextIcon = line(<path d="M3 8h10M9 4l4 4-4 4" />, { viewBox: '0 0 16 16', flip: true });
+export const ChevronDownIcon = line(<path d="M6 9l6 6 6-6" />, { strokeWidth: 2 });
+
+// ---------- status ----------
+export const CheckIcon = line(<path d="M5 12.5l4.5 4.5L19 7.5" />, { strokeWidth: 2 });
+export const TickIcon = line(<path d="M3 8.5l3 3 7-7" />, { viewBox: '0 0 16 16', strokeWidth: 2 });
+export const PlusIcon = line(<path d="M12 5v14M5 12h14" />, { strokeWidth: 2.2 });
+export const FaqPlusIcon = line(<path d="M9 3v12M3 9h12" />, { viewBox: '0 0 18 18' });
+
+// ---------- objects ----------
+export const BagIcon = line(
+  <>
+    <path d="M4 7h16l-1.5 12h-13z" />
+    <path d="M9 7a3 3 0 0 1 6 0" />
+  </>,
+  { strokeWidth: 1.6 },
+);
+export const SearchIcon = line(
+  <>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5" />
+  </>,
+  { strokeWidth: 1.6 },
+);
+export const PhoneCallIcon = line(
+  <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
+  { strokeWidth: 1.7 },
+);
+export const MailIcon = line(
+  <>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
+  </>,
+  { strokeWidth: 1.7 },
+);
+export const GlobeIcon = line(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" />
+  </>,
+);
+export const LockIcon = line(
+  <>
+    <rect x="5" y="11" width="14" height="9" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </>,
+  { strokeWidth: 2.2 },
+);
+export const UploadIcon = line(
+  <>
+    <path d="M12 16V4M7 9l5-5 5 5" />
+    <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+  </>,
+);
+export const FileIcon = line(
+  <>
+    <path d="M6 3h8l4 4v14H6z" />
+    <path d="M14 3v4h4" />
+  </>,
+);
+export const MobileIcon = line(
+  <>
+    <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+    <path d="M10.5 18.5h3" />
+  </>,
+);
+export const ShopfrontIcon = line(
+  <>
+    <path d="M4 9l1.5-5h13L20 9" />
+    <path d="M4 9h16v11H4z" />
+    <path d="M9 20v-6h6v6" />
+  </>,
+);
+export const HomeIcon = line(<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />, { strokeWidth: 1.7 });
+export const GridIcon = line(
+  <>
+    <rect x="4" y="4" width="7" height="7" rx="1.5" />
+    <rect x="13" y="4" width="7" height="7" rx="1.5" />
+    <rect x="4" y="13" width="7" height="7" rx="1.5" />
+    <rect x="13" y="13" width="7" height="7" rx="1.5" />
+  </>,
+  { strokeWidth: 1.7 },
+);
+export const BoxIcon = line(
+  <>
+    <path d="M3 8l9-4 9 4-9 4z" />
+    <path d="M3 8v8l9 4 9-4V8M12 12v8" />
+  </>,
+  { strokeWidth: 1.7 },
+);
+
+// ---------- brands ----------
+type BrandProps = IconProps & { mono?: boolean };
+
+function brandSvg({ size = 20, className, ...rest }: IconProps, children: ReactNode, fill?: string) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={fill ?? 'currentColor'}
+      aria-hidden="true"
+      className={cn('flex-none overflow-visible', className)}
+      {...rest}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function GoogleIcon({ size = 20, className, ...rest }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      className={cn('flex-none', className)}
+      {...rest}
+    >
+      {GOOGLE_PATHS.map((p) => (
+        <path key={p.fill} fill={p.fill} d={p.d} />
+      ))}
+    </svg>
+  );
+}
+
+export const FacebookIcon = ({ mono, ...p }: BrandProps) =>
+  brandSvg(p, <path d={FACEBOOK_PATH} />, mono ? undefined : '#0866FF');
+export const AppleIcon = ({ mono, ...p }: BrandProps) =>
+  brandSvg(p, <path d={APPLE_PATH} />, mono ? undefined : '#000000');
+export const WhatsAppIcon = ({ mono, ...p }: BrandProps) =>
+  brandSvg(p, <path d={WHATSAPP_PATH} />, mono ? undefined : '#25D366');
+
+export function TikTokIcon({ mono, ...p }: BrandProps) {
+  if (mono) return brandSvg(p, <path d={TIKTOK_PATH} />);
+  return brandSvg(
+    p,
+    <>
+      <g transform="translate(-.7 -.6)" fill="#25F4EE">
+        <path d={TIKTOK_PATH} />
+      </g>
+      <g transform="translate(.7 .6)" fill="#FE2C55">
+        <path d={TIKTOK_PATH} />
+      </g>
+      <g fill="#000000">
+        <path d={TIKTOK_PATH} />
+      </g>
+    </>,
+  );
+}
+
+export function InstagramIcon({ mono, ...p }: BrandProps) {
+  if (mono) return brandSvg(p, <path d={INSTAGRAM_PATH} />);
+  return brandSvg(
+    p,
+    <>
+      <defs>
+        <radialGradient id="ig-grad" cx="30%" cy="107%" r="150%">
+          <stop offset="0" stopColor="#FDF497" />
+          <stop offset=".05" stopColor="#FDF497" />
+          <stop offset=".45" stopColor="#FD5949" />
+          <stop offset=".6" stopColor="#D6249F" />
+          <stop offset=".9" stopColor="#285AEB" />
+        </radialGradient>
+      </defs>
+      <path d={INSTAGRAM_PATH} />
+    </>,
+    'url(#ig-grad)',
+  );
+}

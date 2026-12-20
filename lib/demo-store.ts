@@ -1,0 +1,200 @@
+// Demo data layer. There is no backend: the account, stores, plans and language
+// a visitor creates live in their browser's localStorage and survive a reload.
+// Open /reset to start a demo from scratch.
+//
+// Components read the data with `useDemo()`, which is built on useSyncExternalStore:
+// the server render (and the hydration pass) use the sample data below, then React
+// switches to what is stored in the browser, so there is never a hydration mismatch.
+import { useSyncExternalStore } from 'react';
+import { isLang, type Lang } from './i18n';
+
+export type PlanId = 'Starter' | 'Growth' | 'Pro';
+export type StoreStatus = 'open' | 'checking' | 'noplan';
+
+export interface Account {
+  name: string;
+  phone: string;
+  email: string;
+  createdAt: number;
+}
+
+export interface Store {
+  name: string;
+  slug: string;
+  plan: PlanId | '';
+  status: StoreStatus;
+}
+
+export interface DemoState {
+  lang: Lang;
+  account: Account | null;
+  stores: readonly Store[];
+  currentSlug: string | null;
+}
+
+const KEYS = {
+  lang: 'marsa.lang',
+  account: 'marsa.account',
+  stores: 'marsa.stores',
+  current: 'marsa.current',
+  session: 'marsa.session',
+} as const;
+
+/** The sample merchant shown before anyone signs up (same as the design). */
+const SAMPLE_STORES: readonly Store[] = [
+  { name: 'Atelier Lina', slug: 'atelier-lina', plan: 'Growth', status: 'open' },
+  { name: 'Lina Beauté', slug: 'lina-beaute', plan: 'Starter', status: 'checking' },
+  { name: 'Maison Lina', slug: 'maison-lina', plan: '', status: 'noplan' },
+];
+const SAMPLE_NAME = 'Lina Haddad';
+
+const SERVER_STATE: DemoState = { lang: 'en', account: null, stores: SAMPLE_STORES, currentSlug: null };
+
+// ---------- storage ----------
+
+function readKey<T>(key: string): T | undefined {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw == null ? undefined : (JSON.parse(raw) as T);
+  } catch {
+    return undefined;
+  }
+}
+
+function writeKey(key: string, value: unknown): void {
+  try {
+    if (value === undefined) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Private mode or full storage: the demo keeps working for this page view.
+  }
+}
+
+function load(): DemoState {
+  const lang = readKey<string>(KEYS.lang);
+  return {
+    lang: isLang(lang) ? lang : 'en',
+    account: readKey<Account>(KEYS.account) ?? null,
+    stores: readKey<Store[]>(KEYS.stores) ?? SAMPLE_STORES,
+    currentSlug: readKey<string>(KEYS.current) ?? null,
+  };
+}
+
+// ---------- external store ----------
+
+let snapshot: DemoState | null = null;
+const listeners = new Set<() => void>();
+
+function emit(): void {
+  snapshot = null;
+  listeners.forEach((l) => l());
+}
+
+// Another tab changed the demo data: redraw with its account, stores and language.
+function onStorage(e: StorageEvent): void {
+  if (e.key === null || e.key.startsWith('marsa.')) emit();
+}
+
+function subscribe(listener: () => void): () => void {
+  if (listeners.size === 0) window.addEventListener('storage', onStorage);
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener('storage', onStorage);
+  };
+}
+
+const getSnapshot = (): DemoState => (snapshot ??= load());
+const getServerSnapshot = (): DemoState => SERVER_STATE;
+
+function write(entries: Partial<Record<keyof typeof KEYS, unknown>>): void {
+  for (const [k, v] of Object.entries(entries)) writeKey(KEYS[k as keyof typeof KEYS], v);
+  emit();
+}
+
+/** The demo data, kept in sync with localStorage and other tabs. */
+export function useDemo(): DemoState {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+/** The page language the visitor picked. */
+export function useLang(): Lang {
+  return useDemo().lang;
+}
+
+// ---------- actions ----------
+
+export const demo = {
+  setLang(lang: Lang) {
+    write({ lang });
+  },
+  createAccount(v: { name: string; phone: string; email: string }) {
+    write({
+      account: { name: v.name.trim(), phone: v.phone.trim(), email: v.email.trim(), createdAt: Date.now() },
+      stores: [],
+      current: undefined,
+      session: true,
+    });
+  },
+  signIn(id: string) {
+    write({ session: { id, at: Date.now() } });
+  },
+  signOut() {
+    write({ session: undefined });
+  },
+  addStore(name: string, slug: string) {
+    const stores = getSnapshot().stores.filter((s) => s.slug !== slug);
+    write({ stores: [...stores, { name, slug, plan: '', status: 'noplan' }], current: slug });
+  },
+  setPlan(slug: string, plan: PlanId, status: StoreStatus) {
+    const stores = getSnapshot().stores.map((s) => (s.slug === slug ? { ...s, plan, status } : s));
+    write({ stores, current: slug });
+  },
+  reset() {
+    write({ lang: undefined, account: undefined, stores: undefined, current: undefined, session: undefined });
+  },
+};
+
+// ---------- selectors ----------
+
+export const fullName = (s: DemoState) => s.account?.name.trim() || SAMPLE_NAME;
+export const firstName = (s: DemoState) => fullName(s).split(/\s+/)[0] ?? '';
+
+/** "Lina Haddad" -> "LH", "Atelier" -> "AT". */
+export function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const first = words[0] ?? '?';
+  const second = words[1]?.[0] ?? first[1] ?? '';
+  return (first[0] + second).toUpperCase();
+}
+
+export const takenSlugs = (s: DemoState) => s.stores.map((x) => x.slug);
+
+/** The store a screen is about: `?store=` first, then the last one opened, then the newest. */
+export function currentStore(s: DemoState, slugFromUrl?: string | null): Store {
+  const slug = slugFromUrl || s.currentSlug;
+  return s.stores.find((x) => x.slug === slug) ?? s.stores[s.stores.length - 1] ?? SAMPLE_STORES[0]!;
+}
+
+/** The store marked "Last opened" in the store switcher. */
+export function lastOpenedSlug(s: DemoState): string | undefined {
+  const cur = s.currentSlug;
+  return cur && s.stores.some((x) => x.slug === cur) ? cur : s.stores[0]?.slug;
+}
+
+/**
+ * Swaps the sample merchant in a piece of copy for the person who signed up:
+ * "Lina" becomes their first name, and "Atelier Lina" becomes `storeName` when given.
+ */
+export function personalize(text: string, s: DemoState, storeName?: string): string {
+  const swapName = (t: string) => {
+    if (!s.account) return t;
+    const first = firstName(s);
+    return t.replace(/\bLina\b/g, first).replace(/لينا/g, first);
+  };
+  // The store name is put in last, so a store called "Lina Shop" keeps its name.
+  return text
+    .split('Atelier Lina')
+    .map(swapName)
+    .join(storeName ?? swapName('Atelier Lina'));
+}

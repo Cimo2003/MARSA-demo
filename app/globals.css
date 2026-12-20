@@ -1,0 +1,191 @@
+@import 'tailwindcss';
+
+/* Arabic-specific styles: `ar:leading-[1.75]` etc. */
+@custom-variant ar (&:where([lang='ar'], [lang='ar'] *));
+
+@theme {
+  --font-sans: var(--font-alexandria), var(--font-kufi), system-ui, sans-serif;
+
+  /* Breakpoints used by the design: phones below 600px, stacked layouts below 960px. */
+  --breakpoint-sm: 37.5rem;
+  --breakpoint-md: 60rem;
+
+  /* Ink and surfaces */
+  --color-ink: #0b1533;
+  --color-ink-hover: #1c2a5c;
+  --color-navy: #0a1029;
+  --color-slate: #33405f;
+  --color-muted: #5b6787;
+  --color-faint: #9aa4bf;
+  --color-canvas: #f6f7fb;
+  --color-paper: #fbfcfe;
+  --color-mist: #eef1fa;
+  --color-line: #e3e7f1;
+  --color-edge: #d5dbea;
+  --color-chip: #dde2ee;
+  --color-track: #dce2f0;
+  --color-dash: #b7c0d6;
+
+  /* Brand blue */
+  --color-brand: #2f5bff;
+  --color-brand-hover: #2549e0;
+  --color-brand-soft: #6f8bff;
+  --color-brand-pale: #8ca2ff;
+  --color-brand-wash: #f3f6ff;
+
+  /* Dark sections */
+  --color-night-panel: #111a3a;
+  --color-night-raised: #18234d;
+  --color-night-line: #1b2650;
+  --color-night-edge: #222e57;
+  --color-night-ring: #33407a;
+  --color-night-text: #e8ecf8;
+  --color-night-muted: #9aa7c7;
+  --color-night-soft: #aeb9d8;
+
+  /* Status */
+  --color-danger: #a12828;
+  --color-danger-bg: #fff1f1;
+  --color-danger-edge: #e5a3a0;
+  --color-danger-strong: #c2362f;
+  --color-success: #1f8a4c;
+  --color-success-bg: #e8f5ee;
+  --color-success-edge: #9fd5b4;
+  --color-warning: #b26a00;
+  --color-warning-bg: #fff4e0;
+
+  --shadow-pop: 0 18px 40px -22px rgb(11 21 51 / 0.35);
+  --shadow-float: 0 30px 60px -30px rgb(11 21 51 / 0.35);
+  --shadow-cta: 0 10px 24px -12px rgb(47 91 255 / 0.7);
+  --shadow-pressed: 0 1px 3px rgb(11 21 51 / 0.15);
+
+  --animate-ping-square: ping-square 2.6s ease-out infinite;
+  --animate-bob: bob 6s ease-in-out infinite;
+  --animate-rise: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: pop 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-dz-wave: dz-wave 4.2s ease-in-out infinite;
+  --animate-soft-pulse: soft-pulse 1.6s ease-in-out infinite;
+
+  @keyframes ping-square {
+    0% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    100% {
+      transform: scale(3.6);
+      opacity: 0;
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes dz-wave {
+    0%,
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+    25% {
+      translate: 0 -3px;
+      scale: 1.18;
+    }
+    50% {
+      translate: 0 0;
+      scale: 1;
+    }
+    75% {
+      translate: 0 2px;
+      scale: 0.86;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 var(--rise-y, 24px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.85;
+      translate: 0 12px;
+    }
+  }
+  @keyframes soft-pulse {
+    50% {
+      opacity: 0.3;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Body text is 17px. The root stays at 16px so rem-based utilities (text-sm, p-4…) keep their usual sizes. */
+  body {
+    font-size: 17px;
+  }
+  html[dir='rtl'] {
+    --grow-origin: right;
+  }
+  html[lang='ar'] {
+    line-height: 1.75;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+  button {
+    cursor: pointer;
+  }
+  ::placeholder {
+    color: var(--color-faint);
+  }
+  /* Arabic has no letter-spacing; headings need more room between lines. */
+  [lang='ar'],
+  [lang='ar'] * {
+    letter-spacing: 0 !important;
+  }
+  [lang='ar'] h1,
+  [lang='ar'] h2 {
+    line-height: 1.3 !important;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* Dotted grid backgrounds used behind cards and previews. */
+@utility bg-dots {
+  background-image: radial-gradient(#d3daea 1px, transparent 1.3px);
+  background-size: 16px 16px;
+}
+@utility bg-dots-dark {
+  background-image: radial-gradient(#1f2b57 1px, transparent 1.3px);
+  background-size: 16px 16px;
+}
+/* The wordmark keeps its tracking, even in Arabic. */
+@utility tracking-wordmark {
+  letter-spacing: 0.1em !important;
+}
