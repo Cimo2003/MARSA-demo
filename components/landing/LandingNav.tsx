@@ -1,11 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { SmartLink as Link } from '@/components/ui/SmartLink';
 import { cn } from '@/lib/cn';
-import type { Lang } from '@/lib/i18n';
 import { ROUTES } from '@/lib/site';
 import { Logo } from '@/components/brand/Logo';
-import { LanguageSwitch } from '@/components/layout/LanguageSwitch';
 import { ButtonLink } from '@/components/ui/Button';
 import type { LandingCopy } from './primitives';
 
@@ -20,7 +18,7 @@ export const SECTION_LINKS = [
  * Sticky top bar. At the top of the page it spans the full width and sits flat;
  * once the page scrolls it shrinks into a floating, frosted pill.
  */
-export function LandingNav({ c, langLabel, onLang }: { c: LandingCopy; langLabel: string; onLang: (l: Lang) => void }) {
+export function LandingNav({ c }: { c: LandingCopy }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 8);
@@ -31,14 +29,14 @@ export function LandingNav({ c, langLabel, onLang }: { c: LandingCopy; langLabel
 
   return (
     // The wrapper keeps a fixed 66px of layout space so the hero never jumps when the bar changes shape.
-    <div className="sticky top-0 z-40 h-[66px]">
+    <div className="sticky top-0 z-40 h-[66px] border-b-0 border-transparent bg-transparent">
       <div
         className={cn('px-0 transition-[padding] duration-300 ease-out', scrolled && 'px-[clamp(12px,2vw,24px)] pt-3')}
       >
         <nav
           aria-label="Main"
           className={cn(
-            'mx-auto w-full border-line bg-white/86 backdrop-blur-[14px] transition-[max-width,height,border-radius,box-shadow,background-color] duration-300 ease-out',
+            'mx-auto w-full border-transparent bg-white/86 backdrop-blur-[14px] transition-[max-width,height,border-radius,box-shadow,background-color] duration-300 ease-out',
             scrolled
               ? 'h-[54px] max-w-[1240px] rounded-[14px] border shadow-[0_8px_30px_-18px_rgb(11_21_51/0.25)]'
               : 'h-[66px] max-w-[100vw] rounded-none border-b bg-white/95 shadow-none',
@@ -51,7 +49,7 @@ export function LandingNav({ c, langLabel, onLang }: { c: LandingCopy; langLabel
             )}
           >
             <a href="#top" rel="home" aria-label="MARSA home" className="flex items-center text-ink no-underline">
-              <Logo className="gap-2.5" textClassName="text-lg" />
+              <Logo introTarget />
             </a>
             <span className="hidden gap-7 text-[15.5px] md:flex">
               {SECTION_LINKS.map((l) => (
@@ -61,7 +59,6 @@ export function LandingNav({ c, langLabel, onLang }: { c: LandingCopy; langLabel
               ))}
             </span>
             <span className="flex items-center gap-2.5">
-              <LanguageSwitch label={langLabel} size="sm" onChange={onLang} />
               <Link
                 href={ROUTES.signIn}
                 className="hidden min-h-[42px] items-center px-1.5 text-[15px] font-medium whitespace-nowrap text-ink no-underline hover:text-brand sm:inline-flex"

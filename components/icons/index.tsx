@@ -38,6 +38,13 @@ export const ChevronDownIcon = line(<path d="M6 9l6 6 6-6" />, { strokeWidth: 2 
 // ---------- status ----------
 export const CheckIcon = line(<path d="M5 12.5l4.5 4.5L19 7.5" />, { strokeWidth: 2 });
 export const TickIcon = line(<path d="M3 8.5l3 3 7-7" />, { viewBox: '0 0 16 16', strokeWidth: 2 });
+export const LogoutIcon = line(
+  <>
+    <path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4" />
+    <path d="M10 16l-4-4 4-4M6 12h10" />
+  </>,
+  { flip: true },
+);
 export const PlusIcon = line(<path d="M12 5v14M5 12h14" />, { strokeWidth: 2.2 });
 export const FaqPlusIcon = line(<path d="M9 3v12M3 9h12" />, { viewBox: '0 0 18 18' });
 

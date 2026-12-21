@@ -127,9 +127,6 @@ export function StoreBuilder({ c, lang, storeLang, onStoreLang }: StoreBuilderPr
             >
               <StorePreview trade={trade} look={STORE_LOOKS[lookIndex]!} lang={storeLang} />
             </m.div>
-            <p className="mt-3 text-[12.5px] text-muted">
-              {c.storeCap.replace('{a}', creditA).replace('{b}', creditB)}
-            </p>
           </div>
         </div>
       </Container>

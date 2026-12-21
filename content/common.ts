@@ -8,6 +8,11 @@ export const commonCopy = {
   hide: ['Hide', 'Masquer', 'إخفاء'],
   errIntro: ['Please check:', 'Merci de vérifier :', 'يرجى التحقق من:'],
   optional: ['(optional)', '(facultatif)', '(اختياري)'],
+  accountMenu: ['Account menu', 'Menu du compte', 'قائمة الحساب'],
+  myStores: ['My stores', 'Mes boutiques', 'متاجري'],
+  addStore: ['Add a store', 'Ajouter une boutique', 'إضافة متجر'],
+  language: ['Language', 'Langue', 'اللغة'],
+  logOut: ['Log out', 'Se déconnecter', 'تسجيل الخروج'],
 } as const satisfies Dictionary;
 
 /** Labels under the password strength bars, by score (see passwordScore). */

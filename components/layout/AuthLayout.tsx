@@ -1,12 +1,12 @@
 'use client';
-import Link from 'next/link';
+import { SmartLink as Link } from '@/components/ui/SmartLink';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { useCopy } from '@/lib/use-copy';
 import { commonCopy } from '@/content/common';
 import { ChevronBackIcon } from '@/components/icons';
 import { Logo } from '@/components/brand/Logo';
-import { LanguageSwitch } from './LanguageSwitch';
+import { FitToHeight } from './FitToHeight';
 
 interface AuthLayoutProps {
   /** Big title in the dark side panel. */
@@ -22,8 +22,10 @@ interface AuthLayoutProps {
 export function AuthLayout({ title, lede, back, asideFooter, children }: AuthLayoutProps) {
   const { c } = useCopy(commonCopy);
   return (
-    <div className="grid min-h-screen md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <aside className="flex flex-col gap-3.5 bg-navy bg-dots-dark p-5 text-white sm:gap-10 sm:p-[clamp(24px,4vw,56px)] md:min-h-screen">
+    // From tablet width up the page is exactly one screen tall: nothing scrolls, and the
+    // form shrinks to fit when the screen is short.
+    <div className="grid min-h-svh md:h-svh md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:overflow-hidden">
+      <aside className="flex flex-col gap-3.5 bg-navy bg-dots-dark p-5 text-white sm:gap-10 sm:p-[clamp(24px,4vw,56px)] md:h-svh md:overflow-hidden md:py-[clamp(20px,4.5vh,56px)]">
         <Link href="/" aria-label={c.home} className="self-start text-white no-underline">
           <Logo tone="dark" />
         </Link>
@@ -36,8 +38,8 @@ export function AuthLayout({ title, lede, back, asideFooter, children }: AuthLay
         {asideFooter && <div className="mb-auto hidden md:block">{asideFooter}</div>}
       </aside>
 
-      <main className="flex min-w-0 flex-col gap-2 px-[clamp(20px,5vw,80px)] py-[clamp(20px,4vw,56px)]">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <main className="flex min-w-0 flex-col gap-2 px-[clamp(20px,5vw,80px)] py-[clamp(20px,4vw,56px)] md:h-svh md:py-[clamp(16px,4vh,48px)]">
+        <div className="flex flex-none items-center">
           <Link
             href={back.href}
             className="inline-flex items-center gap-2 text-[15px] text-muted no-underline hover:text-ink"
@@ -45,9 +47,10 @@ export function AuthLayout({ title, lede, back, asideFooter, children }: AuthLay
             <ChevronBackIcon size={16} />
             {back.label}
           </Link>
-          <LanguageSwitch label={c.langAria} />
         </div>
-        <div className="mx-auto w-full max-w-[460px] pt-[clamp(28px,6vh,80px)]">{children}</div>
+        <FitToHeight className="flex-1">
+          <div className="mx-auto w-full max-w-[460px] pt-[clamp(20px,5vh,72px)]">{children}</div>
+        </FitToHeight>
       </main>
     </div>
   );

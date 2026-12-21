@@ -13,9 +13,10 @@ export interface Scene {
 
 /** Plays the scene in a loop while it is on screen, and pauses when it is not. */
 export function useScene(ref: RefObject<Element | null>): Scene {
-  const inView = useInView(ref, { amount: 0.3 });
+  const inView = useInView(ref, { amount: 0.15 });
   const reduce = useReducedMotion();
-  const [index, setIndex] = useState(0);
+  // The first loop starts straight on the typing step, so nothing sits idle on arrival.
+  const [index, setIndex] = useState(1);
   const still = Boolean(reduce);
 
   useEffect(() => {

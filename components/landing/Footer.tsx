@@ -60,7 +60,7 @@ export function Footer({ c, langLabel, onLang }: { c: LandingCopy; langLabel: st
     <footer className="border-t border-night-line px-[clamp(20px,3.4vw,48px)] pt-[clamp(44px,5vw,72px)] text-[14.5px] text-night-muted">
       <div className={`${GRID} gap-y-10`}>
         <div className="flex flex-col gap-[18px] pe-8 md:col-span-4">
-          <Logo tone="dark" markWidth={38} />
+          <Logo tone="dark" height={19} className="self-start" />
           <p className="max-w-[24em] leading-[1.6]">{c.ftAbout}</p>
           <ul className="mt-1 flex gap-2.5">
             {SOCIAL.map(({ name, href, Icon }) => (

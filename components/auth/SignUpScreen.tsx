@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { SmartLink as Link } from '@/components/ui/SmartLink';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { demo } from '@/lib/demo-store';
 import { errorSummary } from '@/lib/i18n';
@@ -44,9 +44,9 @@ export function SignUpScreen() {
         <NumberedSteps
           tone="dark"
           steps={[
-            { title: c.st1h, text: c.st1p },
-            { title: c.st2h, text: c.st2p },
-            { title: c.st3h, text: c.st3p },
+            { title: c.st1h },
+            { title: c.st2h },
+            { title: c.st3h },
           ]}
         />
       }

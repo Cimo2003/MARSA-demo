@@ -22,6 +22,8 @@ function MapPill({
   delay,
   bobDelay,
   dir,
+  scale,
+  tilt,
 }: {
   icon: ReactNode;
   strong: string;
@@ -34,12 +36,22 @@ function MapPill({
   delay: number;
   bobDelay?: string;
   dir: 'ltr' | 'rtl';
+  /** Shrinks the pill toward its ping. */
+  scale: number;
+  /** 3D rotation (axis x y z, then angle) so the pill leans with the map's curve. */
+  tilt: string;
 }) {
   return (
     <div
       dir={dir}
       className="absolute hidden -translate-y-1/2 sm:block"
-      style={{ top: `${top}%`, [side === 'left' ? 'left' : 'right']: `calc(${at}% + 14px)` }}
+      style={{
+        top: `${top}%`,
+        [side === 'left' ? 'left' : 'right']: `calc(${at}% + 10px)`,
+        transformOrigin: side === 'left' ? '0 50%' : '100% 50%',
+        scale: String(scale),
+        rotate: tilt,
+      }}
     >
       <div className="animate-pop" style={{ animationDelay: `${delay}s` }}>
         <div
@@ -74,7 +86,7 @@ export function Hero({ c, lang }: { c: LandingCopy; lang: Lang }) {
           role="img"
           dir="ltr"
           aria-label={c.mapAria}
-          className="absolute top-[calc(50%+40px)] left-1/2 aspect-square w-[640px] -translate-x-1/2 -translate-y-1/2 sm:w-[min(740px,90svh)]"
+          className="absolute top-[calc(50%+40px)] left-1/2 aspect-square [perspective:1100px] w-[640px] -translate-x-1/2 -translate-y-1/2 sm:w-[min(740px,90svh)]"
         >
           <AlgeriaDotMap />
           <MapPill
@@ -82,6 +94,8 @@ export function Hero({ c, lang }: { c: LandingCopy; lang: Lang }) {
             side="right"
             at={60}
             top={9.1}
+            scale={0.8}
+            tilt="0.969 -0.248 0 30deg"
             delay={0.25}
             icon={bag}
             strong={c.t1a}
@@ -92,6 +106,8 @@ export function Hero({ c, lang }: { c: LandingCopy; lang: Lang }) {
             side="left"
             at={62}
             top={4.8}
+            scale={0.78}
+            tilt="0.961 0.277 0 34deg"
             delay={0.35}
             bobDelay="[animation-delay:-2s]"
             highlight
@@ -104,6 +120,8 @@ export function Hero({ c, lang }: { c: LandingCopy; lang: Lang }) {
             side="left"
             at={69.7}
             top={78.2}
+            scale={0.82}
+            tilt="-0.841 0.541 0 28deg"
             delay={0.45}
             bobDelay="[animation-delay:-4s]"
             icon={bag}

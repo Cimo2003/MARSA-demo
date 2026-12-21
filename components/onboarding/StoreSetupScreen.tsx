@@ -170,8 +170,9 @@ export function StoreSetupScreen() {
   );
 
   return (
-    <AppShell>
+    <AppShell fit>
       <SplitLayout
+        fit
         main={
           <main className="flex justify-center px-[clamp(20px,5vw,80px)] py-[clamp(28px,5vw,72px)]">
             <div className="w-full max-w-[480px]">{created ? done : form}</div>

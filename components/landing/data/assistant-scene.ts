@@ -95,21 +95,21 @@ export const SCENE_PHOTOS = {
 
 /** The steps of the scene, in order, and how long each one lasts in milliseconds. */
 export const PHASES = [
-  ['idle', 700],
-  ['type1', 2400],
-  ['sent1', 2000],
-  ['photos', 2400],
-  ['type2', 1700],
-  ['sent2', 1100],
-  ['blockProduct', 1300],
-  ['blockForm', 1300],
-  ['blockReviews', 1300],
-  ['live', 1900],
-  ['type3', 2300],
-  ['sent3', 1800],
-  ['codeWaiting', 2000],
-  ['approved', 4500],
-  ['clear', 800],
+  ['idle', 400],
+  ['type1', 1500],
+  ['sent1', 900],
+  ['photos', 1500],
+  ['type2', 1000],
+  ['sent2', 700],
+  ['blockProduct', 700],
+  ['blockForm', 700],
+  ['blockReviews', 700],
+  ['live', 1200],
+  ['type3', 1400],
+  ['sent3', 1100],
+  ['codeWaiting', 1300],
+  ['approved', 3000],
+  ['clear', 500],
 ] as const;
 
 export type Phase = (typeof PHASES)[number][0];

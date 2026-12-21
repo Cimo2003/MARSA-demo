@@ -189,3 +189,62 @@
 @utility tracking-wordmark {
   letter-spacing: 0.1em !important;
 }
+
+/*
+ * First-visit logo intro (lib/intro.ts sets <html data-intro> before the page paints).
+ * "play": a white cover with the logo; the hero's entrance waits under it.
+ * "out": the logo flies to the header logo (moved by the script) while the cover clears.
+ *        The header logo stays hidden until the flying one lands on it.
+ * "landing": end of the flight, the logo is clear of the hero, so the hero's entrance plays.
+ * "fade": fallback, the cover and logo fade together.
+ */
+.intro-splash {
+  display: none;
+}
+html[data-intro] .intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding-bottom: 4svh;
+  background: #ffffff;
+}
+.intro-splash-logo {
+  width: clamp(230px, 34vw, 420px);
+  height: auto;
+  transform-origin: 0 0;
+}
+html[data-intro] [data-intro-target] {
+  visibility: hidden;
+}
+html[data-intro='out'] .intro-splash,
+html[data-intro='landing'] .intro-splash {
+  pointer-events: none;
+  animation: intro-clear 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.12s both;
+}
+html[data-intro='fade'] .intro-splash {
+  pointer-events: none;
+  animation: intro-fade 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+html[data-intro='play'] .animate-rise,
+html[data-intro='play'] .animate-pop,
+html[data-intro='out'] .animate-rise,
+html[data-intro='out'] .animate-pop {
+  animation-play-state: paused;
+}
+/* Landed: the dot settles with one bob, like a boat coming to rest. */
+html[data-intro-landed] [data-intro-target] .mx-dotc {
+  animation: mx-bob 700ms cubic-bezier(0.45, 0, 0.55, 1) 1;
+}
+@keyframes intro-clear {
+  to {
+    background-color: rgb(255 255 255 / 0);
+  }
+}
+@keyframes intro-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

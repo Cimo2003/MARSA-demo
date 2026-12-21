@@ -26,9 +26,9 @@ export function NumberedSteps({
 }) {
   const t = TONES[tone];
   return (
-    <ol className={cn('flex flex-col border-t', t.line, className)}>
+    <ol className={cn('flex flex-col', t.line, className)}>
       {steps.map((s, i) => (
-        <li key={i} className={cn('flex gap-4 border-b py-[18px]', t.line, itemClassName)}>
+        <li key={i} className={cn('flex gap-4 py-[18px]', i < steps.length - 1 && 'border-b', t.line, itemClassName)}>
           <span className={cn('font-medium', t.number)}>{i + 1}</span>
           <span>
             <span className={cn(s.text !== undefined && 'block font-medium')}>{s.title}</span>

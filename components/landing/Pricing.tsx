@@ -14,7 +14,7 @@ const PER_DAY = { Starter: 50, Growth: 117, Pro: 200 } as const;
 const FEATURED = 'Growth';
 
 export function Pricing({ c, lang }: { c: LandingCopy; lang: Lang }) {
-  const included = [c.ev1, c.ev2, c.ev3, c.ev4, c.ev5];
+  const included = [c.ev1, c.ev2, c.ev3, c.ev4];
   return (
     <section id="pricing" aria-labelledby="price-h" className="border-b border-line">
       <Container>

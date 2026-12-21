@@ -51,28 +51,6 @@ export function AssistantDemo({ c, chatLang: lang, onChatLang }: AssistantDemoPr
           </Reveal>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-night-line px-[clamp(16px,2.2vw,28px)] py-3">
-          <span className="text-sm text-night-muted">{tr(SCENE.exampleLabel, lang)}</span>
-          <div
-            role="group"
-            aria-label={c.aiLangAria}
-            className="flex gap-1 rounded-[10px] border border-night-edge bg-night-panel p-1"
-          >
-            {CHAT_LANGS.map((l) => (
-              <ToggleChip
-                key={l.code}
-                tone="darkFill"
-                pressed={l.code === lang}
-                lang={l.code}
-                onClick={() => onChatLang(l.code)}
-                className="min-h-9 rounded-[7px] px-3.5 text-sm"
-              >
-                {l.label}
-              </ToggleChip>
-            ))}
-          </div>
-        </div>
-
         <Reveal>
           <div ref={sceneRef} role="img" aria-label={tr(SCENE.sceneAria, lang)} className={GRID}>
             <div className="p-[clamp(16px,2.2vw,28px)] md:col-span-7">

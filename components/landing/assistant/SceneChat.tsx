@@ -5,6 +5,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import { cn } from '@/lib/cn';
 import { dirOf, tr, type Lang } from '@/lib/i18n';
 import { LogoMark } from '@/components/brand/Logo';
+import { MarsaLogo } from '@/components/brand/MarsaLogo';
 import { EASE } from '@/components/motion/Reveal';
 import { PHASE_NAMES, SCENE, SCENE_CODE, SCENE_PHOTOS, type Phase } from '../data/assistant-scene';
 import type { Scene } from './useScene';
@@ -19,7 +20,7 @@ function useTyped(text: string | null) {
   useEffect(() => {
     setCount(0);
     if (!text) return;
-    const id = setInterval(() => setCount((n) => Math.min(n + 1, text.length)), 32);
+    const id = setInterval(() => setCount((n) => Math.min(n + 1, text.length)), 20);
     return () => clearInterval(id);
   }, [text]);
   return text ? text.slice(0, count) : '';
@@ -46,15 +47,24 @@ function UserBubble({ children }: { children: ReactNode }) {
   );
 }
 
+/** "Creating photos…": the logo's dot bobs like a buoy while the assistant works (the logo's loop motion). */
 function Working({ children }: { children: ReactNode }) {
   return (
     <m.div
       initial={{ opacity: 0 }}
-      animate={{ opacity: [0.35, 1, 0.35] }}
+      animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 1.4, repeat: Infinity }}
-      className="text-[13px] text-night-muted"
+      transition={{ duration: 0.3 }}
+      className="flex items-center gap-2.5 text-[13px] text-night-muted"
     >
+      <MarsaLogo
+        variant="mark"
+        motion="loop"
+        tone="dark"
+        small
+        decorative
+        className="h-[18px] w-auto flex-none [--mx-dot:#6F8BFF]"
+      />
       {children}
     </m.div>
   );

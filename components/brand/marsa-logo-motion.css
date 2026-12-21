@@ -1,0 +1,162 @@
+/*
+ * MARSA logo motion v1, "Arrival". Everything rises from the waterline; only the dot has life.
+ * Used by MarsaLogo (intro, loop) and LogoMark (hover). Same timings as the brand kit.
+ *   intro  ~1.6 s, once: back sail, front sail (+140 ms), dot pops with one ripple, letters rise 55 ms apart
+ *   loop   the assistant is working: sails still, the dot bobs like a buoy
+ *   hover  one small bob when the logo (or the link around it) is hovered or focused
+ * Never rotate or morph the sails. Reduced motion shows the still logo.
+ *
+ * In the `components` layer so Tailwind classes can override it, e.g. [--mx-dot:#6F8BFF].
+ */
+@layer components {
+  .mx {
+    --mx-ink: #0b1533;
+    --mx-dot: #2f5bff;
+    --mx-t: 1;
+    --mx-e: cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: visible;
+  }
+  .mx-dark {
+    --mx-ink: #ffffff;
+  }
+  .mx .mx-ink {
+    fill: var(--mx-ink);
+  }
+  .mx .mx-dotc {
+    fill: var(--mx-dot);
+  }
+  .mx .mx-rip {
+    fill: none;
+    stroke: var(--mx-dot);
+    stroke-width: 2.4;
+    opacity: 0;
+  }
+  .mx .mx-s1,
+  .mx .mx-s2,
+  .mx .mx-l,
+  .mx .mx-ar,
+  .mx .mx-dotc,
+  .mx .mx-rip {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  @keyframes mx-rise {
+    from {
+      transform: translateY(104%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes mx-pop {
+    0% {
+      transform: scale(0);
+    }
+    55% {
+      transform: scale(1.14);
+    }
+    78% {
+      transform: scale(0.97);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes mx-ripple {
+    0% {
+      opacity: 0;
+      transform: scale(1);
+    }
+    10% {
+      opacity: 0.55;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2.9);
+    }
+  }
+  @keyframes mx-bob {
+    0%,
+    100% {
+      transform: none;
+    }
+    50% {
+      transform: translateY(-18%);
+    }
+  }
+  @keyframes mx-ripple-loop {
+    0% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    65%,
+    100% {
+      opacity: 0;
+      transform: scale(2.5);
+    }
+  }
+  @keyframes mx-ripple-loop-sm {
+    0% {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(2.6);
+    }
+  }
+
+  /* intro */
+  .mx-intro .mx-s1 {
+    animation: mx-rise calc(760ms * var(--mx-t)) var(--mx-e) both;
+  }
+  .mx-intro .mx-s2 {
+    animation: mx-rise calc(760ms * var(--mx-t)) var(--mx-e) calc(140ms * var(--mx-t)) both;
+  }
+  .mx-intro .mx-dotc {
+    animation: mx-pop calc(560ms * var(--mx-t)) cubic-bezier(0.3, 0.7, 0.4, 1) calc(520ms * var(--mx-t)) both;
+  }
+  .mx-intro .mx-rip {
+    animation: mx-ripple calc(1000ms * var(--mx-t)) cubic-bezier(0.2, 0.7, 0.3, 1) calc(620ms * var(--mx-t)) both;
+  }
+  .mx-intro .mx-l {
+    animation: mx-rise calc(640ms * var(--mx-t)) var(--mx-e) calc((760ms + var(--i) * 55ms) * var(--mx-t)) both;
+  }
+  .mx-intro .mx-ar {
+    animation: mx-rise calc(780ms * var(--mx-t)) var(--mx-e) calc(760ms * var(--mx-t)) both;
+  }
+
+  /* loop */
+  .mx-loop .mx-dotc {
+    animation: mx-bob calc(1600ms * var(--mx-t)) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .mx-loop .mx-rip {
+    animation: mx-ripple-loop calc(1600ms * var(--mx-t)) cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  }
+  /* Under ~40 px tall the bob is only a pixel, so the ripple carries the motion: a fixed 1.5 px ring, stronger. */
+  .mx-sm .mx-rip {
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  .mx-loop.mx-sm .mx-rip {
+    animation-name: mx-ripple-loop-sm;
+  }
+
+  /* hover */
+  .mx-hover:hover .mx-dotc,
+  a:hover .mx-hover .mx-dotc,
+  a:focus-visible .mx-hover .mx-dotc {
+    animation: mx-bob 700ms cubic-bezier(0.45, 0, 0.55, 1) 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mx * {
+      animation: none !important;
+    }
+    .mx .mx-rip {
+      opacity: 0 !important;
+    }
+  }
+}

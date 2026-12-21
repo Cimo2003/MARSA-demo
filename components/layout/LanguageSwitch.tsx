@@ -1,5 +1,6 @@
 'use client';
-import { demo, useLang } from '@/lib/demo-store';
+import { usePathname, useRouter } from 'next/navigation';
+import { useLang, switchLangPath } from '@/lib/lang-context';
 import { LANGS, type Lang } from '@/lib/i18n';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
@@ -13,9 +14,11 @@ interface LanguageSwitchProps {
   className?: string;
 }
 
-/** EN / ع / FR. The choice is saved and follows the visitor to every screen. */
+/** EN / ع / FR. Opens the same page under /en, /ar or /fr, keeping its query string. */
 export function LanguageSwitch({ label, tone, size, fullNames, onChange, className }: LanguageSwitchProps) {
   const lang = useLang();
+  const pathname = usePathname();
+  const router = useRouter();
   return (
     <SegmentedControl
       label={label}
@@ -24,8 +27,9 @@ export function LanguageSwitch({ label, tone, size, fullNames, onChange, classNa
       className={className}
       value={lang}
       onChange={(l) => {
-        demo.setLang(l);
         onChange?.(l);
+        // Read at click time, so the switch never holds back static rendering.
+        router.replace(switchLangPath(pathname, l) + window.location.search, { scroll: false });
       }}
       options={LANGS.map((l) => ({
         value: l.code,

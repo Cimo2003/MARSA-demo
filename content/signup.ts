@@ -3,7 +3,7 @@ import type { Dictionary } from '@/lib/i18n';
 
 export const signUpCopy = {
   back: ['Back to the site', 'Retour au site', 'العودة إلى الموقع'],
-  h1: ['Join MARSA', 'Rejoignez le pilote MARSA', 'انضم إلى تجربة مرسى'],
+  h1: ['Join MARSA', 'Rejoignez MARSA', 'انضم إلى مرسى'],
   lede: [
     'Start with your account. Your store and your plan come next, and we set them up with you.',
     'Commencez par votre compte. Votre boutique et votre formule viennent ensuite, et nous les préparons avec vous.',

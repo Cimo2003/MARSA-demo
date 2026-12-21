@@ -4,6 +4,7 @@ import { useCopy } from '@/lib/use-copy';
 import type { Lang } from '@/lib/i18n';
 import { commonCopy } from '@/content/common';
 import { landingCopy } from '@/content/landing';
+import { IntroSplash } from '@/components/brand/IntroSplash';
 import { MotionProvider } from '@/components/motion/MotionProvider';
 import { AssistantDemo } from './AssistantDemo';
 import { CashOnDelivery } from './CashOnDelivery';
@@ -12,7 +13,6 @@ import { Footer } from './Footer';
 import { Glance } from './Glance';
 import { Hero } from './Hero';
 import { LandingNav } from './LandingNav';
-import { MidCta } from './MidCta';
 import { MobileSection } from './MobileSection';
 import { Pilot } from './Pilot';
 import { Pricing } from './Pricing';
@@ -37,7 +37,8 @@ export function LandingPage() {
   return (
     <MotionProvider>
       <div className="bg-canvas text-ink antialiased">
-        <LandingNav c={c} langLabel={common.langAria} onLang={onPageLang} />
+        <IntroSplash lang={lang} />
+        <LandingNav c={c} />
         <Hero c={c} lang={lang} />
         <main>
           <WorksWith c={c} />
@@ -46,7 +47,6 @@ export function LandingPage() {
           <CashOnDelivery c={c} lang={lang} />
           <MobileSection c={c} lang={lang} />
           <Glance c={c} lang={lang} />
-          <MidCta c={c} lang={lang} />
           <Pricing c={c} lang={lang} />
           <Setup c={c} />
           <Faq c={c} />

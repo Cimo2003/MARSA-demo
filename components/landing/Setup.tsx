@@ -74,7 +74,6 @@ export function Setup({ c }: { c: LandingCopy }) {
                 {c.suEmail}
               </ContactChip>
             </ul>
-            <span className="text-[14.5px] text-muted">{c.suLangs}</span>
           </div>
         </div>
 

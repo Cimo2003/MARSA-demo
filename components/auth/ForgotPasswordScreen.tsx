@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { SmartLink as Link } from '@/components/ui/SmartLink';
 import { useState, type FormEvent } from 'react';
 import { ROUTES } from '@/lib/site';
 import { useCopy } from '@/lib/use-copy';

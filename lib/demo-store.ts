@@ -1,4 +1,4 @@
-// Demo data layer. There is no backend: the account, stores, plans and language
+// Demo data layer. There is no backend: the account, stores, plans
 // a visitor creates live in their browser's localStorage and survive a reload.
 // Open /reset to start a demo from scratch.
 //
@@ -6,7 +6,6 @@
 // the server render (and the hydration pass) use the sample data below, then React
 // switches to what is stored in the browser, so there is never a hydration mismatch.
 import { useSyncExternalStore } from 'react';
-import { isLang, type Lang } from './i18n';
 
 export type PlanId = 'Starter' | 'Growth' | 'Pro';
 export type StoreStatus = 'open' | 'checking' | 'noplan';
@@ -26,14 +25,12 @@ export interface Store {
 }
 
 export interface DemoState {
-  lang: Lang;
   account: Account | null;
   stores: readonly Store[];
   currentSlug: string | null;
 }
 
 const KEYS = {
-  lang: 'marsa.lang',
   account: 'marsa.account',
   stores: 'marsa.stores',
   current: 'marsa.current',
@@ -48,7 +45,7 @@ const SAMPLE_STORES: readonly Store[] = [
 ];
 const SAMPLE_NAME = 'Lina Haddad';
 
-const SERVER_STATE: DemoState = { lang: 'en', account: null, stores: SAMPLE_STORES, currentSlug: null };
+const SERVER_STATE: DemoState = { account: null, stores: SAMPLE_STORES, currentSlug: null };
 
 // ---------- storage ----------
 
@@ -71,9 +68,7 @@ function writeKey(key: string, value: unknown): void {
 }
 
 function load(): DemoState {
-  const lang = readKey<string>(KEYS.lang);
   return {
-    lang: isLang(lang) ? lang : 'en',
     account: readKey<Account>(KEYS.account) ?? null,
     stores: readKey<Store[]>(KEYS.stores) ?? SAMPLE_STORES,
     currentSlug: readKey<string>(KEYS.current) ?? null,
@@ -90,7 +85,7 @@ function emit(): void {
   listeners.forEach((l) => l());
 }
 
-// Another tab changed the demo data: redraw with its account, stores and language.
+// Another tab changed the demo data: redraw with its account and stores.
 function onStorage(e: StorageEvent): void {
   if (e.key === null || e.key.startsWith('marsa.')) emit();
 }
@@ -117,17 +112,9 @@ export function useDemo(): DemoState {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
-/** The page language the visitor picked. */
-export function useLang(): Lang {
-  return useDemo().lang;
-}
-
 // ---------- actions ----------
 
 export const demo = {
-  setLang(lang: Lang) {
-    write({ lang });
-  },
   createAccount(v: { name: string; phone: string; email: string }) {
     write({
       account: { name: v.name.trim(), phone: v.phone.trim(), email: v.email.trim(), createdAt: Date.now() },
@@ -151,7 +138,7 @@ export const demo = {
     write({ stores, current: slug });
   },
   reset() {
-    write({ lang: undefined, account: undefined, stores: undefined, current: undefined, session: undefined });
+    write({ account: undefined, stores: undefined, current: undefined, session: undefined });
   },
 };
 

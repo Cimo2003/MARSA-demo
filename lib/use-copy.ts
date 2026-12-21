@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { localize, type Copy, type Dictionary, type Lang } from './i18n';
 import { personalize, useDemo, type DemoState } from './demo-store';
+import { useLang } from './lang-context';
 
 interface Options {
   /** Swap the sample merchant "Lina" for the signed-up person's first name. */
@@ -18,7 +19,7 @@ export function useCopy<D extends Dictionary>(
   { personalized = false, storeName }: Options = {},
 ): { c: Copy<D>; lang: Lang; demo: DemoState } {
   const state = useDemo();
-  const { lang } = state;
+  const lang = useLang();
   const c = useMemo(() => {
     const base = localize(dict, lang);
     if (!personalized) return base;

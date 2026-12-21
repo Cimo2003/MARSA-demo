@@ -1,8 +1,10 @@
 # MARSA demo
 
-A working investor demo of MARSA. It is a Next.js app with no backend: everything a visitor creates (account, stores, plan, language) is kept in their own browser.
+A working investor demo of MARSA. It is a Next.js app with no backend: everything a visitor creates (account, stores, plan) is kept in their own browser.
 
 ## Screens
+
+Every route lives under a language: `/en`, `/fr` or `/ar` (for example `/fr/signin`).
 
 | Route | Screen |
 | --- | --- |
@@ -15,7 +17,7 @@ A working investor demo of MARSA. It is a Next.js app with no backend: everythin
 | `/stores` | Store switcher |
 | `/reset` | Clears the demo data in this browser and goes back to the landing page |
 
-Every screen has the EN / ع / FR switch. English is the default, Arabic switches the page to right-to-left, and the choice follows the visitor from screen to screen.
+The language comes from the URL. A link without one (`/`, `/signin`) sends the visitor to the same page in their browser's language, or English if the browser asks for none of the three (`proxy.ts`). Arabic pages are right-to-left, and links inside the app keep the current language. The sign-in, sign-up and app screens and the landing footer keep a EN / ع / FR switch that opens the same page in another language; the top bar of the landing page has none.
 
 ## Demo flow
 
@@ -68,6 +70,7 @@ content/        all copy, one file per screen, each string as [English, French, 
 lib/
   demo-store.ts the demo data layer (localStorage, shared between tabs, safe for server rendering)
   i18n.ts       languages, number and money formatting
+  lang-context.tsx  the page language (from the URL) and language-aware links
   use-copy.ts   gives a screen its copy in the current language
   validation.ts email, phone, password, store address rules
   site.ts       placeholders in one place: links, store domain, max stores

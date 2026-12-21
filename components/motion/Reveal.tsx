@@ -22,11 +22,11 @@ export function Reveal({ children, delay = 0, y = 24, fade, immediate, as = 'div
   const Tag = m[as] as typeof m.div;
   const from = { opacity: 0, y: fade ? 0 : y };
   const to = { opacity: 1, y: 0 };
-  const transition = { duration: 0.5, delay: Math.min(delay, 0.3), ease: EASE };
+  const transition = { duration: 0.45, delay: Math.min(delay, 0.15), ease: EASE };
   return (
     <Tag
       initial={from}
-      {...(immediate ? { animate: to } : { whileInView: to, viewport: { once: true, margin: '0px 0px -12% 0px' } })}
+      {...(immediate ? { animate: to } : { whileInView: to, viewport: { once: true, margin: '0px 0px -4% 0px' } })}
       transition={transition}
       {...rest}
     >
