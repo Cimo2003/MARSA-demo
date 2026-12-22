@@ -1,0 +1,88 @@
+/*
+ * "Works with" workflow (WorksWith.tsx). One order runs through it every 4.8 s:
+ *   0.0 s  post or ad      wire to New order
+ *   1.1 s  new order       wires to Confirm and Ad pixels
+ *   2.3 s  confirm, pixels wire to Ship
+ *   3.5 s  ship
+ * A dash of light runs along each wire; the node it reaches lights up and gets a green check.
+ * Each element sets its own start with animation-delay. Reduced motion shows the still workflow.
+ */
+@layer components {
+  .wf-wire {
+    fill: none;
+    stroke: #c3cadc;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  .wf-pulse {
+    fill: none;
+    stroke: var(--color-brand);
+    stroke-width: 3px;
+    stroke-linecap: round;
+    stroke-dasharray: 9 91;
+    stroke-dashoffset: 9;
+    opacity: 0;
+    animation: wf-pulse 4.8s linear infinite;
+  }
+  .wf-node {
+    border: 1.5px solid #c9d0e3;
+    box-shadow: 0 6px 16px -10px rgb(11 21 51 / 0.35);
+    animation: wf-node 4.8s ease-out infinite;
+  }
+  .wf-check {
+    opacity: 0;
+    transform: scale(0.4);
+    animation: wf-check 4.8s ease-out infinite;
+  }
+
+  @keyframes wf-pulse {
+    0% {
+      stroke-dashoffset: 9;
+      opacity: 1;
+    }
+    23% {
+      stroke-dashoffset: -91;
+      opacity: 1;
+    }
+    24%,
+    100% {
+      stroke-dashoffset: -91;
+      opacity: 0;
+    }
+  }
+  @keyframes wf-node {
+    0% {
+      border-color: var(--color-brand);
+      box-shadow:
+        0 0 0 0 rgb(47 91 255 / 0.35),
+        0 6px 16px -10px rgb(11 21 51 / 0.35);
+    }
+    14% {
+      border-color: var(--color-brand);
+      box-shadow:
+        0 0 0 9px rgb(47 91 255 / 0),
+        0 6px 16px -10px rgb(11 21 51 / 0.35);
+    }
+    26%,
+    100% {
+      border-color: #c9d0e3;
+      box-shadow: 0 6px 16px -10px rgb(11 21 51 / 0.35);
+    }
+  }
+  @keyframes wf-check {
+    0% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    5%,
+    30% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    36%,
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+}

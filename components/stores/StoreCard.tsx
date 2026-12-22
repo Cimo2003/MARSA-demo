@@ -15,6 +15,8 @@ export interface StoreCardProps {
   /** Shown instead of the plan name when the store has none. */
   pickPlanLabel?: string;
   lastOpenedLabel?: string;
+  /** Runs when the card is followed (before navigation). */
+  onOpen?: () => void;
 }
 
 /** One row of the store switcher. */
@@ -29,10 +31,12 @@ export function StoreCard({
   planName,
   pickPlanLabel,
   lastOpenedLabel,
+  onOpen,
 }: StoreCardProps) {
   return (
     <SmartLink
       href={href}
+      onClick={onOpen}
       className={cn(
         'group flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[14px] border border-line bg-white px-5 py-[18px] text-ink no-underline sm:flex-nowrap',
         'transition-[border-color,box-shadow] duration-150 hover:border-brand hover:shadow-[0_14px_30px_-18px_rgb(11_21_51/0.35)]',

@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn';
 import { formatMoney, formatNumber, tr, type Lang } from '@/lib/i18n';
 import { ROUTES } from '@/lib/site';
-import { PLAN_IDS, PLAN_PRICES, planNames } from '@/content/common';
+import { PLAN_IDS, PLAN_LIMITS, PLAN_PRICES, planNames } from '@/content/common';
 import { TickIcon } from '@/components/icons';
 import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/motion/Reveal';
@@ -14,7 +14,19 @@ const PER_DAY = { Starter: 50, Growth: 117, Pro: 200 } as const;
 const FEATURED = 'Growth';
 
 export function Pricing({ c, lang }: { c: LandingCopy; lang: Lang }) {
-  const included = [c.ev1, c.ev2, c.ev3, c.ev4];
+  const included = [c.ev1, c.ev2, c.ev3, c.ev4, c.ev5];
+  const n = (v: number) => formatNumber(v, lang);
+  const limits = (id: (typeof PLAN_IDS)[number]) => {
+    const l = PLAN_LIMITS[id];
+    return [
+      l.orders === null ? c.unlOrders : `${n(l.orders)} ${c.limOrders}`,
+      `${n(l.team)} ${c.limTeam}`,
+      l.landingPages === null ? c.unlPages : `${n(l.landingPages)} ${c.limPages}`,
+      `${n(l.assistant)} ${c.limAi}`,
+      `${n(l.aiImages)} ${c.limImg}`,
+      `${n(l.whatsapp)} ${c.limWa}`,
+    ];
+  };
   return (
     <section id="pricing" aria-labelledby="price-h" className="border-b border-line">
       <Container>
@@ -53,7 +65,19 @@ export function Pricing({ c, lang }: { c: LandingCopy; lang: Lang }) {
                 <span className="text-[14.5px] text-muted">
                   {c.perDay.replace('{price}', formatMoney(PER_DAY[id], lang))}
                 </span>
-                <ButtonLink href={ROUTES.signUp} variant={featured ? 'dark' : 'ghost'} className="mt-3.5 min-h-12 px-4">
+                <ul className="mt-1.5 flex flex-col gap-[9px] border-t border-line pt-3.5 text-[14.5px]">
+                  {limits(id).map((line) => (
+                    <li key={line} className="flex gap-[9px]">
+                      <TickIcon size={15} className="mt-[3px] text-brand" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+                <ButtonLink
+                  href={ROUTES.signUp}
+                  variant={featured ? 'dark' : 'ghost'}
+                  className="mt-auto min-h-12 px-4"
+                >
                   {c.applyWith.replace('{plan}', name)}
                 </ButtonLink>
               </Reveal>
@@ -69,6 +93,7 @@ export function Pricing({ c, lang }: { c: LandingCopy; lang: Lang }) {
               {item}
             </Reveal>
           ))}
+          <span className="basis-full text-sm text-muted">{c.prExtra}</span>
         </div>
       </Container>
     </section>

@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { formatMoney, formatNumber, tr, type Lang } from '@/lib/i18n';
+import { formatMoney, formatNumber, type Lang } from '@/lib/i18n';
 import { Grow, Reveal } from '@/components/motion/Reveal';
 import { CountUp } from '@/components/motion/CountUp';
-import { StatusPill, type PillTone } from '@/components/ui/StatusPill';
-import { WILAYAS, type WilayaId } from './data/wilayas';
+import { WhatsAppConfirm } from './WhatsAppConfirm';
 import { CELL_DIVIDER, CellHeading, Container, GRID, SectionIntro, type LandingCopy } from './primitives';
 
 /** A dotted tray that holds the example UI of a feature cell. */
@@ -25,15 +24,6 @@ function Feature({ divider, index, children }: { divider?: boolean; index: numbe
   );
 }
 
-type CallRow = { name: keyof LandingCopy; wilaya: WilayaId; amount: number; status: keyof LandingCopy; tone: PillTone };
-
-const CALLS: CallRow[] = [
-  { name: 'nm1', wilaya: 'tiz', amount: 7400, status: 'stConf', tone: 'confirmed' },
-  { name: 'nm2', wilaya: 'ora', amount: 4100, status: 'stCall', tone: 'pending' },
-  { name: 'nm3', wilaya: 'set', amount: 9600, status: 'stConf', tone: 'confirmed' },
-  { name: 'noName', wilaya: 'bli', amount: 2400, status: 'stCanc', tone: 'cancelled' },
-];
-
 const CASH = [
   { label: 'lCollected', value: 357000, color: 'bg-ink' },
   { label: 'lWith', value: 118200, color: 'bg-brand' },
@@ -49,24 +39,7 @@ export function CashOnDelivery({ c, lang }: { c: LandingCopy; lang: Lang }) {
         <div className={GRID}>
           <Feature index={0}>
             <CellHeading title={c.cod1h} text={c.cod1p} />
-            <Tray className="flex flex-col gap-2">
-              {CALLS.map((r, i) => (
-                <Reveal
-                  key={r.name}
-                  delay={0.25 + i * 0.12}
-                  y={14}
-                  className="flex items-center justify-between gap-2.5 rounded-[10px] border border-line bg-white px-[13px] py-[11px] text-[13.5px]"
-                >
-                  <span>
-                    <span className="block font-medium">{c[r.name]}</span>
-                    <span className="text-muted">
-                      {tr(WILAYAS[r.wilaya], lang)} · {formatMoney(r.amount, lang)}
-                    </span>
-                  </span>
-                  <StatusPill tone={r.tone}>{c[r.status]}</StatusPill>
-                </Reveal>
-              ))}
-            </Tray>
+            <WhatsAppConfirm c={c} lang={lang} />
           </Feature>
 
           <Feature divider index={1}>

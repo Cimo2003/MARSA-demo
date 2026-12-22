@@ -1,4 +1,4 @@
-// Sign-up screen and SMS code step: copy in English, French and Arabic.
+// Sign-up screen and WhatsApp code step: copy in English, French and Arabic.
 import type { Dictionary } from '@/lib/i18n';
 
 export const signUpCopy = {
@@ -66,33 +66,37 @@ export const signUpCopy = {
     'Ensuite, parlez-nous de votre boutique et choisissez une formule. Une personne de l’équipe MARSA peut le faire avec vous par téléphone.',
     'بعد ذلك، أخبرنا عن نشاطك واختر باقة. يمكن لأحد أعضاء فريق مرسى القيام بذلك معك في مكالمة.',
   ],
-  done1: ['Account created and phone confirmed', 'Compte créé et téléphone confirmé', 'تم إنشاء الحساب وتأكيد الهاتف'],
+  done1: [
+    'Account created and WhatsApp number confirmed',
+    'Compte créé et numéro WhatsApp confirmé',
+    'تم إنشاء الحساب وتأكيد رقم واتساب',
+  ],
   done2: [
     'Your store: products, photos, delivery prices',
     'Votre boutique : produits, photos, tarifs de livraison',
     'متجرك: المنتجات والصور وأسعار التوصيل',
   ],
   done3: ['Your plan, then your first order', 'Votre formule, puis votre première commande', 'باقتك، ثم طلبك الأول'],
-  vH: ['Check your phone', 'Vérifiez votre téléphone', 'تحقّق من هاتفك'],
+  vH: ['Check WhatsApp', 'Vérifiez WhatsApp', 'تحقّق من واتساب'],
   vP: [
-    'We sent a 6-digit code by SMS to',
-    'Nous avons envoyé un code à 6 chiffres par SMS au',
-    'أرسلنا رمزًا من 6 أرقام عبر SMS إلى',
+    'We sent a 6-digit code on WhatsApp to',
+    'Nous avons envoyé un code à 6 chiffres sur WhatsApp au',
+    'أرسلنا رمزًا من 6 أرقام عبر واتساب إلى',
   ],
   vLbl: ['Code', 'Code', 'الرمز'],
   vBtn: ['Confirm my number', 'Confirmer mon numéro', 'أكّد رقمي'],
   vErr: [
-    'Enter the 6 digits from the SMS.',
-    'Saisissez les 6 chiffres du SMS.',
-    'أدخل الأرقام الستة الواردة في الرسالة.',
+    'Enter the 6 digits from the WhatsApp message.',
+    'Saisissez les 6 chiffres du message WhatsApp.',
+    'أدخل الأرقام الستة الواردة في رسالة واتساب.',
   ],
-  vNo: ['No SMS?', 'Pas de SMS ?', 'لم تصلك الرسالة؟'],
+  vNo: ['No message?', 'Pas de message ?', 'لم تصلك الرسالة؟'],
   vResend: ['Send it again', 'Le renvoyer', 'أعد الإرسال'],
   vResent: ['We sent a new code.', 'Nous avons envoyé un nouveau code.', 'أرسلنا رمزًا جديدًا.'],
   vChange: ['Change number', 'Changer de numéro', 'تغيير الرقم'],
   vDemo: [
-    'Demo: no SMS is sent. Any 6 digits work.',
-    'Démo : aucun SMS n’est envoyé. Tout code à 6 chiffres fonctionne.',
+    'Demo: no WhatsApp message is sent. Any 6 digits work.',
+    'Démo : aucun message WhatsApp n’est envoyé. Tout code à 6 chiffres fonctionne.',
     'عرض تجريبي: لا تُرسل أي رسالة. تعمل أي 6 أرقام.',
   ],
   nextStore: ['Set up my store', 'Créer ma boutique', 'جهّز متجري'],

@@ -38,7 +38,8 @@ export function StorePickerScreen() {
                   initials={initialsOf(s.name)}
                   tint={TINTS[i % TINTS.length]!}
                   address={s.slug + STORE_DOMAIN}
-                  href={s.status === 'noplan' ? `${ROUTES.plan}?store=${s.slug}` : '#'}
+                  href={s.status === 'noplan' ? `${ROUTES.plan}?store=${s.slug}` : ROUTES.dashboard}
+                  onOpen={() => demo.openStore(s.slug)}
                   statusText={statusText[s.status]}
                   statusTone={STATUS_TONE[s.status]}
                   planName={s.plan ? tr(planNames[s.plan], lang) : undefined}

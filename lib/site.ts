@@ -26,4 +26,5 @@ export const ROUTES = {
   storeSetup: '/store-setup',
   plan: '/plan',
   stores: '/stores',
+  dashboard: '/dashboard',
 } as const;

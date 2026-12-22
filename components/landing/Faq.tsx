@@ -8,6 +8,10 @@ const QUESTIONS = [
   ['q3', 'a3'],
   ['q4', 'a4'],
   ['q5', 'a5'],
+  ['q6', 'a6'],
+  ['q7', 'a7'],
+  ['q8', 'a8'],
+  ['q9', 'a9'],
 ] as const;
 
 /** Questions and answers, built on <details> so they work without JavaScript. */

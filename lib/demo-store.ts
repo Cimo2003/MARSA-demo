@@ -137,7 +137,16 @@ export const demo = {
     const stores = getSnapshot().stores.map((s) => (s.slug === slug ? { ...s, plan, status } : s));
     write({ stores, current: slug });
   },
+  /** Opens a store's dashboard: it becomes the current store. */
+  openStore(slug: string) {
+    write({ current: slug });
+  },
   reset() {
+    try {
+      window.localStorage.removeItem('marsa.desk');
+    } catch {
+      // ignore
+    }
     write({ account: undefined, stores: undefined, current: undefined, session: undefined });
   },
 };
@@ -161,6 +170,13 @@ export const takenSlugs = (s: DemoState) => s.stores.map((x) => x.slug);
 export function currentStore(s: DemoState, slugFromUrl?: string | null): Store {
   const slug = slugFromUrl || s.currentSlug;
   return s.stores.find((x) => x.slug === slug) ?? s.stores[s.stores.length - 1] ?? SAMPLE_STORES[0]!;
+}
+
+/** The store a dashboard shows: the current one if it is open, else the first open store. */
+export function deskStore(s: DemoState): Store {
+  const cur = s.stores.find((x) => x.slug === s.currentSlug);
+  if (cur && cur.status !== 'noplan') return cur;
+  return s.stores.find((x) => x.status !== 'noplan') ?? cur ?? s.stores[0] ?? SAMPLE_STORES[0]!;
 }
 
 /** The store marked "Last opened" in the store switcher. */

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { formatMoney, type Lang } from '@/lib/i18n';
 import { ROUTES } from '@/lib/site';
-import { BagIcon } from '@/components/icons';
+import { BagIcon, BoxIcon } from '@/components/icons';
 import { ButtonLink } from '@/components/ui/Button';
 import { AlgeriaDotMap } from './AlgeriaDotMap';
 import { Container, type LandingCopy } from './primitives';
@@ -15,7 +15,7 @@ function MapPill({
   icon,
   strong,
   text,
-  highlight,
+  parcel,
   side,
   at,
   top,
@@ -28,7 +28,8 @@ function MapPill({
   icon: ReactNode;
   strong: string;
   text: string;
-  highlight?: boolean;
+  /** Green icon for a parcel; orders are blue. */
+  parcel?: boolean;
   side: 'left' | 'right';
   at: number;
   top: number;
@@ -56,20 +57,23 @@ function MapPill({
       <div className="animate-pop" style={{ animationDelay: `${delay}s` }}>
         <div
           className={cn(
-            'flex animate-bob items-center gap-2 rounded-[10px] border border-line bg-white py-[5px] ps-[5px] pe-[11px] text-[13px] leading-[1.2] whitespace-nowrap shadow-[0_14px_30px_-18px_rgb(11_21_51/0.4)]',
+            'flex animate-bob items-center gap-[9px] rounded-full border border-ink/7 bg-white py-[5px] ps-[5px] pe-3.5 text-[13.5px] leading-[1.2] whitespace-nowrap shadow-[0_1px_2px_rgb(11_21_51/0.06),0_20px_40px_-22px_rgb(11_21_51/0.5)]',
             bobDelay,
           )}
         >
           <span
             className={cn(
-              'grid size-[26px] flex-none place-items-center rounded-[7px]',
-              highlight ? 'bg-[#EAF0FF]' : 'bg-[#EEF1FA]',
+              'grid size-7 flex-none place-items-center rounded-full text-white',
+              parcel
+                ? 'bg-[#22a06b] shadow-[0_4px_10px_-4px_rgb(34_160_107/0.8)]'
+                : 'bg-brand shadow-[0_4px_10px_-4px_rgb(47_91_255/0.8)]',
             )}
           >
             {icon}
           </span>
-          <span className={cn('font-medium', highlight && 'text-brand-hover')}>{strong}</span>
-          <span className="text-muted">{text}</span>
+          <span className="font-semibold text-ink">{strong}</span>
+          <span aria-hidden="true" className="size-[3px] rounded-full bg-night-soft" />
+          <span className="text-muted tabular-nums">{text}</span>
         </div>
       </div>
     </div>
@@ -77,7 +81,7 @@ function MapPill({
 }
 
 export function Hero({ c, lang }: { c: LandingCopy; lang: Lang }) {
-  const bag = <BagIcon className="size-3.5 text-ink" />;
+  const bag = <BagIcon className="size-3.5" strokeWidth={2} />;
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   return (
     <header id="top" className="-mt-[66px] border-b border-line">
@@ -86,7 +90,7 @@ export function Hero({ c, lang }: { c: LandingCopy; lang: Lang }) {
           role="img"
           dir="ltr"
           aria-label={c.mapAria}
-          className="absolute top-[calc(50%+40px)] left-1/2 aspect-square [perspective:1100px] w-[640px] -translate-x-1/2 -translate-y-1/2 sm:w-[min(740px,90svh)]"
+          className="absolute top-[calc(50%+40px)] left-1/2 aspect-square w-[640px] -translate-x-1/2 -translate-y-1/2 [perspective:1100px] sm:w-[min(740px,90svh)]"
         >
           <AlgeriaDotMap />
           <MapPill
@@ -110,8 +114,8 @@ export function Hero({ c, lang }: { c: LandingCopy; lang: Lang }) {
             tilt="0.961 0.277 0 34deg"
             delay={0.35}
             bobDelay="[animation-delay:-2s]"
-            highlight
-            icon={<span className="size-2 rounded-full bg-brand" />}
+            parcel
+            icon={<BoxIcon className="size-3.5" strokeWidth={2} />}
             strong={c.t2a}
             text={c.t2b}
           />

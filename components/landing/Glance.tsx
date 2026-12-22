@@ -90,7 +90,7 @@ const OrdersMap = memo(function OrdersMap({ label }: { label: string }) {
   );
 });
 
-/** "Your shop at a glance": cash chart and orders by wilaya. */
+/** "Your shop at a glance": sales, profit, visits and conversion, a sales chart and orders by wilaya. */
 export function Glance({ c, lang }: { c: LandingCopy; lang: Lang }) {
   const max = TOP_WILAYAS[0]?.orders ?? 1;
   return (
@@ -109,15 +109,24 @@ export function Glance({ c, lang }: { c: LandingCopy; lang: Lang }) {
             </div>
             <span className="rounded-lg border border-line px-2.5 py-1.5 text-[13px] text-muted">{c.last14d}</span>
           </div>
-          <div className="flex flex-wrap gap-9">
-            <Stat label={c.lCollected}>
+          <div className="flex flex-wrap gap-x-8 gap-y-3.5">
+            <Stat label={c.lSales}>
               <CountUp value={357000} format={(n) => formatMoney(n, lang)} />
             </Stat>
-            <Stat label={c.lDelivered}>
-              <CountUp value={91} format={(n) => `${n}%`} />
+            <Stat label={c.lProfit}>
+              <CountUp value={118400} format={(n) => formatMoney(n, lang)} />
             </Stat>
-            <Stat label={c.lReturns}>
-              <CountUp value={12} />
+            <Stat label={c.lVisits}>
+              <CountUp value={4820} format={(n) => formatNumber(n, lang)} />
+            </Stat>
+            <Stat label={c.lConv}>
+              {/* 3.1%, counted in tenths */}
+              <CountUp
+                value={31}
+                format={(n) =>
+                  lang === 'fr' ? `${(n / 10).toFixed(1).replace('.', ',')}\u202f%` : `${(n / 10).toFixed(1)}%`
+                }
+              />
             </Stat>
           </div>
           <CashChart c={c} lang={lang} />

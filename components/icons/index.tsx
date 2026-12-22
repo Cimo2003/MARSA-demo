@@ -130,6 +130,29 @@ export const BoxIcon = line(
   { strokeWidth: 1.7 },
 );
 
+export const BellIcon = line(
+  <>
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+    <path d="M10 20.5a2 2 0 0 0 4 0" />
+  </>,
+  { strokeWidth: 1.7 },
+);
+export const DotsIcon = line(
+  <>
+    <circle cx="5" cy="12" r="1.4" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+    <circle cx="19" cy="12" r="1.4" fill="currentColor" />
+  </>,
+);
+/** Four-point spark: marks the assistant. */
+export const SparkleIcon = line(
+  <>
+    <path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z" strokeLinejoin="round" />
+    <path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke="none" />
+  </>,
+  { strokeWidth: 1.6 },
+);
+
 // ---------- brands ----------
 type BrandProps = IconProps & { mono?: boolean };
 
@@ -190,6 +213,27 @@ export function TikTokIcon({ mono, ...p }: BrandProps) {
     </>,
   );
 }
+
+/** Snapchat ghost on its yellow tile. */
+export const SnapchatIcon = (p: IconProps) =>
+  brandSvg(
+    p,
+    <>
+      <rect width="24" height="24" rx="6" fill="#FFFC00" />
+      <path
+        d="M12 5.2c2.3 0 3.7 1.7 3.7 3.8v1.6l1.2-.4c.4-.1.8.3.5.7-.4.5-1.3.7-1.7.9.3 1.2 1.4 2.4 2.6 2.8.4.1.4.6 0 .8-.6.3-1.3.3-1.6.6-.2.3 0 .9-.6.9-.5 0-1.2-.3-2 .1-.7.4-1.2 1.1-2.1 1.1s-1.4-.7-2.1-1.1c-.8-.4-1.5-.1-2-.1-.6 0-.4-.6-.6-.9-.3-.3-1-.3-1.6-.6-.4-.2-.4-.7 0-.8 1.2-.4 2.3-1.6 2.6-2.8-.4-.2-1.3-.4-1.7-.9-.3-.4.1-.8.5-.7l1.2.4V9c0-2.1 1.4-3.8 3.7-3.8z"
+        fill="#FFFFFF"
+        stroke="#0B1533"
+        strokeWidth=".9"
+      />
+    </>,
+  );
+
+/** Outline play triangle, used for "Google Play" (not the official badge). */
+export const PlayStoreIcon = line(
+  <path d="M4 2.8v18.4c0 .4.4.6.7.4L20.3 12.9c.3-.2.3-.6 0-.8L4.7 2.4c-.3-.2-.7 0-.7.4z" strokeLinejoin="round" />,
+  { strokeWidth: 1.6 },
+);
 
 export function InstagramIcon({ mono, ...p }: BrandProps) {
   if (mono) return brandSvg(p, <path d={INSTAGRAM_PATH} />);

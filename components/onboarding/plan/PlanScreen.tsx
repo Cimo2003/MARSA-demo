@@ -7,7 +7,7 @@ import { STORE_DOMAIN } from '@/lib/site';
 import { useCopy } from '@/lib/use-copy';
 import { PLAN_PRICES, planNames } from '@/content/common';
 import { PAYMENT_METHODS, planCopy, type PaymentMethod } from '@/content/plan';
-import { ChevronNextIcon } from '@/components/icons';
+import { ChevronNextIcon, WhatsAppIcon } from '@/components/icons';
 import { AppShell, SplitLayout } from '@/components/layout/AppShell';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -112,6 +112,10 @@ export function PlanScreen() {
           <div className="flex flex-col gap-[26px]">
             <TitleBlock as="h1" size="lg" title={c.h1Plan} lede={c.ledePlan} />
             <PlanOptions value={plan} onChange={setPlan} c={c} lang={lang} />
+            <p className="-mt-2.5 flex items-start gap-2 text-sm text-muted">
+              <WhatsAppIcon size={16} className="mt-0.5" />
+              <span>{c.waNote}</span>
+            </p>
             <div>
               <Button size="lg" className="px-7" onClick={() => setStage('pay')}>
                 {c.toPay}
