@@ -1,4 +1,6 @@
-// The 58 wilayas, in official order, with a delivery zone for default prices.
+// The 69 wilayas, in official order, with a delivery zone for default prices.
+// 59 to 69 were created in 2026 and start work on 1 January 2027. Couriers still ship on
+// the 58 older codes, so each new wilaya keeps the one it was part of (courierCode).
 import type { Lang } from '@/lib/i18n';
 
 export type Zone = 'capital' | 'north' | 'highlands' | 'south' | 'far';
@@ -8,6 +10,8 @@ export interface Wilaya {
   fr: string;
   ar: string;
   zone: Zone;
+  /** The code couriers use: the former wilaya for 59 to 69. */
+  courierCode: number;
 }
 
 const W: Array<[string, string, Zone]> = [
@@ -71,7 +75,25 @@ const W: Array<[string, string, Zone]> = [
   ['El Meniaa', 'المنيعة', 'south'],
 ];
 
-export const WILAYAS: readonly Wilaya[] = W.map(([fr, ar, zone], i) => ({ code: i + 1, fr, ar, zone }));
+/** The 2026 wilayas, with the wilaya each one was part of. */
+const NEW: Array<[string, string, number]> = [
+  ['Aflou', 'أفلو', 3],
+  ['El Abiodh Sidi Cheikh', 'الأبيض سيدي الشيخ', 32],
+  ['El Aricha', 'العريشة', 13],
+  ['El Kantara', 'القنطرة', 7],
+  ['Barika', 'بريكة', 5],
+  ['Bou Saâda', 'بوسعادة', 28],
+  ['Bir El Ater', 'بئر العاتر', 12],
+  ['Ksar El Boukhari', 'قصر البخاري', 26],
+  ['Ksar Chellala', 'قصر الشلالة', 14],
+  ['Aïn Oussara', 'عين وسارة', 17],
+  ['Messaad', 'مسعد', 17],
+];
+
+export const WILAYAS: readonly Wilaya[] = [
+  ...W.map(([fr, ar, zone], i) => ({ code: i + 1, fr, ar, zone, courierCode: i + 1 })),
+  ...NEW.map(([fr, ar, from], i) => ({ code: W.length + i + 1, fr, ar, zone: W[from - 1]![2], courierCode: from })),
+];
 
 export const wilayaName = (code: number, lang: Lang) => {
   const w = WILAYAS[code - 1];

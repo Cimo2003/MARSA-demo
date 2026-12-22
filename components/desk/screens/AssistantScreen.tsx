@@ -4,9 +4,8 @@
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { useCopy } from '@/lib/use-copy';
-import { PLAN_LIMITS } from '@/content/common';
 import { assistantPageCopy } from '@/content/desk/more';
-import { usageOf, useDesk } from '@/lib/desk/store';
+import { limitsOf, usageOf, useDesk } from '@/lib/desk/store';
 import { ActivityList } from '../ActivityList';
 import { ApprovalCard } from '../ApprovalCard';
 import { useDeskUi } from '../DeskProvider';
@@ -22,7 +21,7 @@ const RULES: ReadonlyArray<[key: 'r1' | 'r2' | 'r3' | 'r4' | 'r5' | 'r6' | 'r7' 
   ['r4', 'ask'],
   ['r5', 'ask'],
   ['r6', 'ask'],
-  ['r7', 'never'],
+  ['r7', 'ask'],
   ['r8', 'never', true],
 ];
 
@@ -35,7 +34,7 @@ export function AssistantScreen() {
   const waiting = s.approvals.filter((a) => a.state === 'waiting');
   const recent = s.approvals.filter((a) => a.state !== 'waiting').slice(0, 4);
   const used = usageOf(s).assistant;
-  const cap = PLAN_LIMITS.Growth.assistant;
+  const cap = limitsOf(s).assistant;
 
   return (
     <Screen>

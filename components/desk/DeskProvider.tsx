@@ -3,20 +3,9 @@
 // selected on screen (so the assistant knows "these 3 orders"), is the ask bar open.
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { desk, useDesk } from '@/lib/desk/store';
-import { detectIntent, targetsFor } from '@/lib/desk/intent';
+import { understand } from '@/lib/desk/intent';
 
-export type ScreenId =
-  | 'home'
-  | 'store'
-  | 'products'
-  | 'orders'
-  | 'customers'
-  | 'delivery'
-  | 'marketing'
-  | 'analytics'
-  | 'assistant'
-  | 'settings'
-  | 'billing';
+export type ScreenId = 'home' | 'store' | 'products' | 'orders' | 'customers' | 'delivery' | 'marketing' | 'analytics' | 'assistant' | 'settings' | 'billing';
 
 interface DeskUi {
   panelOpen: boolean;
@@ -42,16 +31,13 @@ export function DeskProvider({ children }: { children: ReactNode }) {
   const [selection, setSelection] = useState(0);
   const ask = useCallback(
     (text: string, targets?: readonly string[]) => {
-      const intent = detectIntent(text);
-      desk.ask(text, intent, targets ?? targetsFor(intent, state));
+      const u = understand(text, state);
+      desk.ask(text, u.intent, targets && u.intent !== 'noCourier' ? targets : u.target, u.about);
       setPanelOpen(true);
     },
     [state],
   );
-  const value = useMemo(
-    () => ({ panelOpen, setPanelOpen, askOpen, setAskOpen, selection, setSelection, ask }),
-    [panelOpen, askOpen, selection, ask],
-  );
+  const value = useMemo(() => ({ panelOpen, setPanelOpen, askOpen, setAskOpen, selection, setSelection, ask }), [panelOpen, askOpen, selection, ask]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -6,12 +6,12 @@ import { cn } from '@/lib/cn';
 import { useCopy } from '@/lib/use-copy';
 import { deliveryCopy } from '@/content/desk/more';
 import { COURIERS, customerById, PAYOUTS, totalOf } from '@/lib/desk/data';
-import { desk, ordersOf, useDesk } from '@/lib/desk/store';
+import { desk, ordersOf, useDesk, type DeliveryPrice } from '@/lib/desk/store';
 import { WILAYAS, ZONE_PRICES, wilayaName, type Zone } from '@/lib/desk/wilayas';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { BASE } from '../nav';
 import { IcCheck } from '../icons-extra';
-import { btn, fill, money, num, PageHead, pct, Screen, Sheet, useTab, useToast, when } from '../ui';
+import { btn, Empty, fill, money, num, PageHead, pct, Screen, Sheet, useTab, useToast, when } from '../ui';
 
 const TABS = ['parcels', 'prices', 'couriers', 'payouts'] as const;
 const ZONES: Zone[] = ['capital', 'north', 'highlands', 'south', 'far'];
@@ -45,11 +45,22 @@ export function DeliveryScreen() {
 function Parcels() {
   const { c, lang } = useCopy(deliveryCopy);
   const s = useDesk();
-  const list = ordersOf(s).filter((o) => o.status === 'shipped' || o.status === 'delivered' || o.status === 'returned').slice(0, 24);
+  const list = ordersOf(s)
+    .filter((o) => o.status === 'shipped' || o.status === 'delivered' || o.status === 'returned')
+    .slice(0, 24);
   const onWay = list.filter((o) => o.status === 'shipped');
+  if (!list.length) return <Empty title={c.noParcels} text={c.noParcelsP} />;
   return (
     <div className="mt-6">
-      <p className="text-[15px] text-slate">{fill(c.inTransit, { n: onWay.length, m: money(onWay.reduce((a, o) => a + totalOf(o), 0), lang) })}</p>
+      <p className="text-[15px] text-slate">
+        {fill(c.inTransit, {
+          n: onWay.length,
+          m: money(
+            onWay.reduce((a, o) => a + totalOf(o), 0),
+            lang,
+          ),
+        })}
+      </p>
       <div className="mt-4 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)]">
         <table className="w-full text-[14.5px]">
           <thead>
@@ -70,7 +81,7 @@ function Parcels() {
                     <SmartLink href={`${BASE}/orders?order=${o.id}`} className="font-medium text-ink no-underline hover:underline">
                       {o.id}
                     </SmartLink>
-                    <span className="block font-mono text-[12.5px] text-muted">{o.tracking ?? `YAL-${o.id.slice(3)}0417`}</span>
+                    <span className="block font-mono text-[12.5px] text-muted">{o.tracking}</span>
                   </td>
                   <td className="px-4 py-2.5">
                     {cu.name}
@@ -93,8 +104,9 @@ function Parcels() {
 
 function Prices({ onSaved }: { onSaved: () => void }) {
   const { c, lang } = useCopy(deliveryCopy);
-  const [zone, setZone] = useState<Record<Zone, [number, number]>>(() => Object.fromEntries(ZONES.map((z) => [z, [...ZONE_PRICES[z]]])) as Record<Zone, [number, number]>);
-  const [one, setOne] = useState<Record<number, [number, number]>>({});
+  const s = useDesk();
+  const [zone, setZone] = useState(() => Object.fromEntries(ZONES.map((z) => [z, s.zoneFees[z] ?? [...ZONE_PRICES[z]]])) as Record<Zone, DeliveryPrice>);
+  const [one, setOne] = useState<Record<number, DeliveryPrice>>(s.wilayaFees);
   const [dirty, setDirty] = useState(false);
   const price = (w: number) => one[w] ?? zone[WILAYAS[w - 1]!.zone];
   const cell = 'h-9 w-24 rounded-md border border-edge bg-white px-2 text-end tabular-nums outline-none focus:border-brand';
@@ -137,6 +149,7 @@ function Prices({ onSaved }: { onSaved: () => void }) {
       </table>
       <details className="group mt-6">
         <summary className="cursor-pointer text-[15px] font-medium text-brand">{c.allWilayas}</summary>
+        <p className="mt-2 text-[13.5px] text-muted">{c.newNote}</p>
         <table className="mt-3 w-full text-[14px]">
           <tbody>
             {WILAYAS.map((w) => (
@@ -171,6 +184,7 @@ function Prices({ onSaved }: { onSaved: () => void }) {
             className="h-9 rounded-lg bg-white px-4 text-[14px] font-medium text-ink"
             onClick={() => {
               setDirty(false);
+              desk.saveFees(zone, one);
               onSaved();
             }}
           >
@@ -184,7 +198,8 @@ function Prices({ onSaved }: { onSaved: () => void }) {
 
 function Couriers({ onSaved }: { onSaved: (m: string) => void }) {
   const { c, lang } = useCopy(deliveryCopy);
-  const [on, setOn] = useState<Record<string, boolean>>({ yalidine: true });
+  const s = useDesk();
+  const on = (id: string) => s.couriers.includes(id);
   const [open, setOpen] = useState<string | null>(null);
   const cur = COURIERS.find((x) => x.id === open);
   return (
@@ -195,10 +210,10 @@ function Couriers({ onSaved }: { onSaved: (m: string) => void }) {
             <span>
               <span className="block text-[15.5px] font-medium">{x.name}</span>
               <span className="block text-[13.5px] text-muted">
-                {on[x.id] && x.success ? fill(c.success, { p: pct(x.success, lang), d: num(x.avgDays, lang) }) : x.id === 'ecotrack' ? c.ecoNote : ''}
+                {s.sample && on(x.id) && x.success ? fill(c.success, { p: pct(x.success, lang), d: num(x.avgDays, lang) }) : x.id === 'ecotrack' ? c.ecoNote : ''}
               </span>
             </span>
-            {on[x.id] ? (
+            {on(x.id) ? (
               <span className="flex items-center gap-1.5 text-[14px] text-success">
                 <IcCheck size={15} />
                 {c.connected}
@@ -221,7 +236,7 @@ function Couriers({ onSaved }: { onSaved: (m: string) => void }) {
               type="button"
               className={cn(btn('primary'), 'ms-auto')}
               onClick={() => {
-                setOn((p) => ({ ...p, [cur.id]: true }));
+                desk.connectCourier(cur.id, cur.name);
                 setOpen(null);
                 onSaved(`${cur.name}: ${c.connected}`);
               }}
@@ -248,12 +263,22 @@ function Couriers({ onSaved }: { onSaved: (m: string) => void }) {
 function Payouts() {
   const { c, lang } = useCopy(deliveryCopy);
   const s = useDesk();
+  if (!s.sample) return <Empty title={c.noPayouts} text={c.payLede} />;
   const isIn = (id: string, base: boolean) => base || s.payouts.includes(id);
   const waiting = PAYOUTS.filter((p) => !isIn(p.id, p.received));
   return (
     <div className="mt-6 max-w-[760px]">
       <p className="text-[14.5px] text-muted">{c.payLede}</p>
-      {waiting.length > 0 && <p className="mt-4 text-[16px] font-medium">{fill(c.waitingTotal, { m: money(waiting.reduce((a, p) => a + p.expected, 0), lang) })}</p>}
+      {waiting.length > 0 && (
+        <p className="mt-4 text-[16px] font-medium">
+          {fill(c.waitingTotal, {
+            m: money(
+              waiting.reduce((a, p) => a + p.expected, 0),
+              lang,
+            ),
+          })}
+        </p>
+      )}
       <ul className="mt-4 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)]">
         {PAYOUTS.map((p) => {
           const got = isIn(p.id, p.received);
@@ -284,4 +309,3 @@ function Payouts() {
     </div>
   );
 }
-

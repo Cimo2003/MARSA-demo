@@ -4,11 +4,12 @@
 import { useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { useCopy } from '@/lib/use-copy';
-import { PLAN_LIMITS } from '@/content/common';
 import { settingsCopy } from '@/content/desk/more';
-import { deskStore } from '@/lib/demo-store';
+import { demo as account, deskStore, fullName } from '@/lib/demo-store';
+import { formatPhone } from '@/lib/validation';
+import { tr } from '@/lib/i18n';
 import { productById, TEAM, type Role } from '@/lib/desk/data';
-import { usageOf, useDesk, waLimit } from '@/lib/desk/store';
+import { desk, limitsOf, productsOf, usageOf, useDesk, waLimit } from '@/lib/desk/store';
 import { IcCheck, IcPlus, IcWhatsApp } from '../icons-extra';
 import { btn, fill, Meter, money, PageHead, Screen, Sheet, useTab, useToast } from '../ui';
 
@@ -77,19 +78,21 @@ export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChang
 function StoreTab({ onSaved }: { onSaved: () => void }) {
   const { c, demo } = useCopy(settingsCopy);
   const store = deskStore(demo);
+  const s = useDesk();
+  const [name, setName] = useState(store.name);
   const [langs, setLangs] = useState<string[]>(['ar', 'fr', 'en']);
   const names: Record<string, string> = { ar: 'العربية', fr: 'Français', en: 'English' };
   return (
     <div className="flex flex-col gap-6">
       <Field label={c.storeName}>
-        <input defaultValue={store.name} className={input} />
+        <input value={name} onChange={(e) => setName(e.target.value)} className={input} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={c.contactPhone}>
-          <input dir="ltr" defaultValue="0661 24 18 90" className={input} />
+          <input dir="ltr" defaultValue={s.sample || !demo.account ? '0661 24 18 90' : demo.account.phone} className={input} />
         </Field>
         <Field label={c.contactEmail}>
-          <input dir="ltr" defaultValue="contact@atelierlina.dz" className={input} />
+          <input dir="ltr" defaultValue={s.sample || !demo.account ? 'contact@atelierlina.dz' : demo.account.email} className={input} />
         </Field>
       </div>
       <div>
@@ -117,7 +120,7 @@ function StoreTab({ onSaved }: { onSaved: () => void }) {
       <Field label={c.currency}>
         <p className="text-[15px] text-slate">{c.dzd}</p>
       </Field>
-      <button type="button" className={cn(btn('primary'), 'self-start')} onClick={onSaved}>
+      <button type="button" disabled={name.trim().length < 2} className={cn(btn('primary'), 'self-start')} onClick={() => (account.renameStore(store.slug, name.trim()), onSaved())}>
         {c.save}
       </button>
     </div>
@@ -125,18 +128,22 @@ function StoreTab({ onSaved }: { onSaved: () => void }) {
 }
 
 function TeamTab({ onInvited }: { onInvited: () => void }) {
-  const { c } = useCopy(settingsCopy);
+  const { c, demo } = useCopy(settingsCopy);
+  const s = useDesk();
+  const max = limitsOf(s).team;
   const [open, setOpen] = useState(false);
   const [who, setWho] = useState('');
   const [role, setRole] = useState<Role>('staff');
   const [extra, setExtra] = useState<{ name: string; role: Role }[]>([]);
-  const members = [...TEAM, ...extra.map((e) => ({ ...e, contact: e.name, you: false }))];
+  // The sample store has a team; any other starts with its owner.
+  const base = s.sample ? TEAM : [{ ...TEAM[0]!, name: fullName(demo), contact: demo.account?.email ?? TEAM[0]!.contact }];
+  const members = [...base, ...extra.map((e) => ({ ...e, contact: e.name, you: false }))];
   return (
     <div className="flex flex-col gap-8">
       <div>
         <div className="flex items-center justify-between">
-          <p className="text-[13.5px] text-muted">{fill(c.seats, { n: members.length, m: PLAN_LIMITS.Growth.team })}</p>
-          <button type="button" className={btn('ghost', 'sm')} onClick={() => (setWho(''), setRole('staff'), setOpen(true))} disabled={members.length >= PLAN_LIMITS.Growth.team}>
+          <p className="text-[13.5px] text-muted">{fill(c.seats, { n: members.length, m: max })}</p>
+          <button type="button" className={btn('ghost', 'sm')} onClick={() => (setWho(''), setRole('staff'), setOpen(true))} disabled={members.length >= max}>
             <IcPlus size={15} />
             {c.invite}
           </button>
@@ -234,7 +241,13 @@ function TeamTab({ onInvited }: { onInvited: () => void }) {
 
 function CheckoutTab() {
   const { c } = useCopy(settingsCopy);
-  const [on, setOn] = useState<Record<string, boolean>>({ fAddress: false, fNote: true, fEmail: false, fPhone2: false, refuse: true });
+  const [on, setOn] = useState<Record<string, boolean>>({
+    fAddress: false,
+    fNote: true,
+    fEmail: false,
+    fPhone2: false,
+    refuse: true,
+  });
   const fixed = ['fName', 'fPhone', 'fWilaya'] as const;
   const optional = ['fAddress', 'fNote', 'fEmail', 'fPhone2'] as const;
   return (
@@ -263,30 +276,50 @@ function CheckoutTab() {
 }
 
 function WhatsAppTab() {
-  const { c, lang } = useCopy(settingsCopy);
+  const { c, lang, demo } = useCopy(settingsCopy);
   const s = useDesk();
-  const [mode, setMode] = useState<'auto' | 'manual'>('auto');
-  const text = fill(c.waText, { name: 'Fatima', order: 'MR-1055', items: `1 × ${productById('p1').name[lang]}`, total: money(13400, lang) });
-  const limit = waLimit(s, PLAN_LIMITS.Growth.whatsapp);
+  const store = deskStore(demo);
+  const mode = s.waMode;
+  const p = productsOf(s)[0] ?? productById('p1');
+  const text = fill(tr(settingsCopy.waText, lang).replace(/Atelier Lina|أتيليه لينا/, store.name), {
+    name: lang === 'ar' ? 'فاطمة' : 'Fatima',
+    order: 'MR-1055',
+    items: `1 × ${p.name[lang]}`,
+    total: money(p.price + 600, lang),
+  });
+  const limit = waLimit(s, limitsOf(s).whatsapp);
   return (
     <div className="flex flex-col gap-7">
-      <p className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-[0_0_0_1px_var(--color-line)]">
+      <div className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-[0_0_0_1px_var(--color-line)]">
         <span className="grid size-9 place-items-center rounded-full bg-[#E7F6EC] text-[#1FA855]">
           <IcWhatsApp size={18} brand />
         </span>
-        <span>
-          <span className="block text-[15px] font-medium">{c.waConnected}</span>
-          <span dir="ltr" className="block text-[13px] text-muted">
-            +213 661 24 18 90 · Atelier Lina
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-medium">{s.waOn ? c.waConnected : c.waOff}</span>
+          <span dir="ltr" className="block text-[13px] text-muted rtl:text-end">
+            {s.sample || !demo.account ? '+213 661 24 18 90' : formatPhone(demo.account.phone)} · {store.name}
           </span>
         </span>
-      </p>
+        {!s.waOn && (
+          <button type="button" className={btn('primary', 'sm')} onClick={() => desk.connectWhatsApp()}>
+            {c.waConnect}
+          </button>
+        )}
+      </div>
       <fieldset>
         <legend className="text-[15px] font-semibold">{c.waHow}</legend>
         <div className="mt-3 flex flex-col gap-2">
           {(['auto', 'manual'] as const).map((m) => (
-            <label key={m} className={cn('flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3', mode === m ? 'shadow-[0_0_0_2px_var(--color-ink)]' : 'shadow-[0_0_0_1px_var(--color-line)]')}>
-              <input type="radio" name="wa" checked={mode === m} onChange={() => setMode(m)} className="size-4 accent-ink" />
+            <label
+              key={m}
+              className={cn(
+                'flex items-center',
+                m === 'auto' && !s.waOn ? 'opacity-50' : 'cursor-pointer',
+                ' gap-3 rounded-xl px-4 py-3',
+                mode === m ? 'shadow-[0_0_0_2px_var(--color-ink)]' : 'shadow-[0_0_0_1px_var(--color-line)]',
+              )}
+            >
+              <input type="radio" name="wa" disabled={m === 'auto' && !s.waOn} checked={mode === m} onChange={() => desk.setWaMode(m)} className="size-4 accent-ink" />
               <span className="text-[15px]">{m === 'auto' ? c.waAuto : c.waManual}</span>
             </label>
           ))}
@@ -323,7 +356,15 @@ function WhatsAppTab() {
 function NotifTab() {
   const { c } = useCopy(settingsCopy);
   const rows = ['nNew', 'nLow', 'nPay', 'nReturn', 'nBrief'] as const;
-  const [on, setOn] = useState<Record<string, boolean>>({ 'nNew.push': true, 'nLow.push': true, 'nLow.email': true, 'nPay.push': true, 'nReturn.push': true, 'nBrief.push': true, 'nBrief.email': true });
+  const [on, setOn] = useState<Record<string, boolean>>({
+    'nNew.push': true,
+    'nLow.push': true,
+    'nLow.email': true,
+    'nPay.push': true,
+    'nReturn.push': true,
+    'nBrief.push': true,
+    'nBrief.email': true,
+  });
   return (
     <table className="w-full text-[15px]">
       <thead>

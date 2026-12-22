@@ -22,6 +22,8 @@ export interface Store {
   slug: string;
   plan: PlanId | '';
   status: StoreStatus;
+  /** Created by the visitor: its dashboard starts empty instead of with the sample data. */
+  fresh?: boolean;
 }
 
 export interface DemoState {
@@ -100,6 +102,9 @@ function subscribe(listener: () => void): () => void {
 }
 
 const getSnapshot = (): DemoState => (snapshot ??= load());
+/** For the dashboard's own store, which follows the current store. */
+export const getDemo = getSnapshot;
+export const subscribeDemo = subscribe;
 const getServerSnapshot = (): DemoState => SERVER_STATE;
 
 function write(entries: Partial<Record<keyof typeof KEYS, unknown>>): void {
@@ -114,8 +119,18 @@ export function useDemo(): DemoState {
 
 // ---------- actions ----------
 
+/** Dashboard data is kept per store under "marsa.desk.<slug>" ("marsa.desk" for the sample store). */
+function forgetDesks(slug?: string) {
+  try {
+    for (const k of Object.keys(window.localStorage)) if (slug ? k === `marsa.desk.${slug}` : k.startsWith('marsa.desk')) window.localStorage.removeItem(k);
+  } catch {
+    // Storage blocked: nothing to forget.
+  }
+}
+
 export const demo = {
   createAccount(v: { name: string; phone: string; email: string }) {
+    forgetDesks();
     write({
       account: { name: v.name.trim(), phone: v.phone.trim(), email: v.email.trim(), createdAt: Date.now() },
       stores: [],
@@ -131,22 +146,22 @@ export const demo = {
   },
   addStore(name: string, slug: string) {
     const stores = getSnapshot().stores.filter((s) => s.slug !== slug);
-    write({ stores: [...stores, { name, slug, plan: '', status: 'noplan' }], current: slug });
+    forgetDesks(slug);
+    write({ stores: [...stores, { name, slug, plan: '', status: 'noplan', fresh: true }], current: slug });
   },
   setPlan(slug: string, plan: PlanId, status: StoreStatus) {
     const stores = getSnapshot().stores.map((s) => (s.slug === slug ? { ...s, plan, status } : s));
     write({ stores, current: slug });
+  },
+  renameStore(slug: string, name: string) {
+    write({ stores: getSnapshot().stores.map((s) => (s.slug === slug ? { ...s, name } : s)) });
   },
   /** Opens a store's dashboard: it becomes the current store. */
   openStore(slug: string) {
     write({ current: slug });
   },
   reset() {
-    try {
-      window.localStorage.removeItem('marsa.desk');
-    } catch {
-      // ignore
-    }
+    forgetDesks();
     write({ account: undefined, stores: undefined, current: undefined, session: undefined });
   },
 };
@@ -179,6 +194,9 @@ export function deskStore(s: DemoState): Store {
   return s.stores.find((x) => x.status !== 'noplan') ?? cur ?? s.stores[0] ?? SAMPLE_STORES[0]!;
 }
 
+/** The sample store with two weeks of orders. Every other store starts empty. */
+export const isSampleStore = (s: Store) => s.slug === 'atelier-lina' && !s.fresh;
+
 /** The store marked "Last opened" in the store switcher. */
 export function lastOpenedSlug(s: DemoState): string | undefined {
   const cur = s.currentSlug;
@@ -197,6 +215,7 @@ export function personalize(text: string, s: DemoState, storeName?: string): str
   };
   // The store name is put in last, so a store called "Lina Shop" keeps its name.
   return text
+    .replace(/أتولييه لينا|أتيليه لينا/g, (m) => (storeName && s.account ? 'Atelier Lina' : m))
     .split('Atelier Lina')
     .map(swapName)
     .join(storeName ?? swapName('Atelier Lina'));

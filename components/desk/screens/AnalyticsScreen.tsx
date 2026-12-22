@@ -8,14 +8,14 @@ import { tr } from '@/lib/i18n';
 import { useCopy } from '@/lib/use-copy';
 import { aiCopy } from '@/content/desk/assistant';
 import { analyticsCopy } from '@/content/desk/more';
-import { costOf, customerById, productById, subtotalOf, TRAFFIC, VISITS } from '@/lib/desk/data';
-import { ordersOf, useDesk, type LiveOrder } from '@/lib/desk/store';
+import { costOf, customerById, productById, subtotalOf } from '@/lib/desk/data';
+import { ordersOf, trafficOf, useDesk, visitsOf, type LiveOrder } from '@/lib/desk/store';
 import { wilayaName } from '@/lib/desk/wilayas';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { useDeskUi } from '../DeskProvider';
 import { BASE } from '../nav';
 import { IcSparkle } from '../icons-extra';
-import { btn, fill, money, num, PageHead, pct, Screen, Thumb } from '../ui';
+import { btn, Empty, fill, money, num, PageHead, pct, Screen, Thumb } from '../ui';
 
 const SOLD = (o: LiveOrder) => o.status !== 'cancelled' && o.status !== 'toConfirm';
 
@@ -33,7 +33,9 @@ export function AnalyticsScreen() {
     const sold = list.filter(SOLD);
     const sales = sold.reduce((a, o) => a + subtotalOf(o), 0);
     const profit = sold.filter((o) => o.status !== 'returned').reduce((a, o) => a + subtotalOf(o) - costOf(o), 0);
-    const visits = VISITS.slice(14 - from - range, 14 - from).reduce((a, b) => a + b, 0);
+    const visits = visitsOf(s)
+      .slice(14 - from - range, 14 - from)
+      .reduce((a, b) => a + b, 0);
     return { sales, profit, orders: list.length, visits };
   };
   const t = totals(cur, 0);
@@ -64,11 +66,17 @@ export function AnalyticsScreen() {
 
   // best sellers
   const by: Record<string, { units: number; sales: number }> = {};
-  for (const o of cur.filter(SOLD)) for (const it of o.items) {
-    const pr = productById(it.product);
-    by[it.product] = { units: (by[it.product]?.units ?? 0) + it.qty, sales: (by[it.product]?.sales ?? 0) + it.qty * pr.price };
-  }
-  const best = Object.entries(by).sort((a, b) => b[1].sales - a[1].sales).slice(0, 5);
+  for (const o of cur.filter(SOLD))
+    for (const it of o.items) {
+      const pr = productById(it.product);
+      by[it.product] = {
+        units: (by[it.product]?.units ?? 0) + it.qty,
+        sales: (by[it.product]?.sales ?? 0) + it.qty * (it.price ?? pr.price),
+      };
+    }
+  const best = Object.entries(by)
+    .sort((a, b) => b[1].sales - a[1].sales)
+    .slice(0, 5);
   const bestMax = best[0]?.[1].sales ?? 1;
 
   // wilayas
@@ -81,8 +89,19 @@ export function AnalyticsScreen() {
     if (o.status === 'delivered' || o.status === 'returned') r.shipped++;
     if (o.status === 'delivered') r.deliv++;
   }
-  const wilRows = Object.entries(wil).sort((a, b) => b[1].n - a[1].n).slice(0, 8);
-  const trafficTotal = TRAFFIC.reduce((a, x) => a + x.visits, 0);
+  const wilRows = Object.entries(wil)
+    .sort((a, b) => b[1].n - a[1].n)
+    .slice(0, 8);
+  const traffic = trafficOf(s);
+  const trafficTotal = traffic.reduce((a, x) => a + x.visits, 0);
+
+  if (!all.length && !trafficTotal)
+    return (
+      <Screen>
+        <PageHead title={c.title} />
+        <Empty title={c.none} text={c.noneP} />
+      </Screen>
+    );
 
   return (
     <Screen>
@@ -91,7 +110,13 @@ export function AnalyticsScreen() {
         actions={
           <div role="group" className="flex rounded-lg bg-mist p-0.5">
             {([7, 14] as const).map((r) => (
-              <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)} className={cn('h-9 rounded-md px-3 text-[14px]', range === r ? 'bg-white font-medium shadow-sm' : 'text-slate hover:text-ink')}>
+              <button
+                key={r}
+                type="button"
+                aria-pressed={range === r}
+                onClick={() => setRange(r)}
+                className={cn('h-9 rounded-md px-3 text-[14px]', range === r ? 'bg-white font-medium shadow-sm' : 'text-slate hover:text-ink')}
+              >
                 {r === 7 ? c.d7 : c.d14}
               </button>
             ))}
@@ -120,7 +145,12 @@ export function AnalyticsScreen() {
             <Step label={c.fVisits} value={num(t.visits, lang)} w={1} />
             <Gap text={fill(c.fConv, { p: pct(placed / Math.max(1, t.visits), lang, 1) })} quiet />
             <Step label={c.fOrders} value={`${num(placed, lang)} · ${money(sum(cur), lang)}`} w={0.82} />
-            <Gap text={fill(c.lostCancel, { n: lost.length + waiting.length, m: money(sum(lost) + sum(waiting), lang) })} />
+            <Gap
+              text={fill(c.lostCancel, {
+                n: lost.length + waiting.length,
+                m: money(sum(lost) + sum(waiting), lang),
+              })}
+            />
             <Step label={c.fConfirmed} value={`${num(confirmed.length, lang)} · ${money(sum(confirmed), lang)}`} w={0.82 * (confirmed.length / Math.max(1, placed))} />
             <Gap text={fill(c.lostReturn, { n: returned.length, m: money(sum(returned), lang) }) + (onWay > 0 ? ` · ${fill(c.onWay, { n: onWay })}` : '')} />
             <Step label={c.fDelivered} value={`${num(delivered.length, lang)} · ${money(sum(delivered), lang)}`} w={0.82 * (delivered.length / Math.max(1, placed))} strong />
@@ -129,7 +159,10 @@ export function AnalyticsScreen() {
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-wash/60 px-4 py-3">
               <p className="flex gap-2 text-[14.5px]">
                 <IcSparkle size={15} className="mt-1 flex-none text-brand" />
-                {fill(c.leakAi, { n: waiting.length, r: waiting.filter((o) => o.wa === 'read').length })}
+                {fill(s.sample ? c.leakAi : c.leakAiShort, {
+                  n: waiting.length,
+                  r: waiting.filter((o) => o.wa === 'read').length,
+                })}
               </p>
               <SmartLink href={`${BASE}/orders/confirm`} className={btn('ghost', 'sm')}>
                 {c.leakAiBtn}
@@ -197,7 +230,7 @@ export function AnalyticsScreen() {
             </button>
           </div>
           <ul className="mt-4 flex flex-col gap-3">
-            {TRAFFIC.map((x) => (
+            {traffic.map((x) => (
               <li key={x.id}>
                 <span className="flex justify-between text-[14.5px]">
                   <span>{c[`src_${x.id}` as keyof typeof c]}</span>
@@ -206,7 +239,7 @@ export function AnalyticsScreen() {
                   </span>
                 </span>
                 <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-track">
-                  <span className="block h-full rounded-full bg-ink/70" style={{ width: `${(x.visits / TRAFFIC[0].visits) * 100}%` }} />
+                  <span className="block h-full rounded-full bg-ink/70" style={{ width: `${(x.visits / traffic[0]!.visits) * 100}%` }} />
                 </span>
               </li>
             ))}
@@ -238,7 +271,14 @@ function Step({ label, value, w, strong }: { label: string; value: string; w: nu
   return (
     <li className="flex items-center gap-3">
       <span className="w-[42%] max-w-[260px]">
-        <span className="block h-9 rounded-md transition-[width] duration-500" style={{ width: `${Math.max(4, w * 100)}%`, background: strong ? 'var(--color-ink)' : 'var(--color-brand)', opacity: strong ? 1 : 0.35 + w * 0.65 }} />
+        <span
+          className="block h-9 rounded-md transition-[width] duration-500"
+          style={{
+            width: `${Math.max(4, w * 100)}%`,
+            background: strong ? 'var(--color-ink)' : 'var(--color-brand)',
+            opacity: strong ? 1 : 0.35 + w * 0.65,
+          }}
+        />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[14.5px] font-medium">{label}</span>
@@ -305,7 +345,12 @@ function Chart({ days, lang, labels }: { days: { d: number; sales: number; profi
         ))}
       </div>
       {h && (
-        <div className="pointer-events-none absolute top-8 z-10 rounded-lg bg-ink px-3 py-2 text-[13px] text-white shadow-lg" style={{ insetInlineStart: `min(calc(${((hover! + 0.5) / days.length) * 100}% + 12px), calc(100% - 170px))` }}>
+        <div
+          className="pointer-events-none absolute top-8 z-10 rounded-lg bg-ink px-3 py-2 text-[13px] text-white shadow-lg"
+          style={{
+            insetInlineStart: `min(calc(${((hover! + 0.5) / days.length) * 100}% + 12px), calc(100% - 170px))`,
+          }}
+        >
           <p className="font-medium">{date(h.d)}</p>
           <p className="tabular-nums">
             {labels[0]}: {money(h.sales, lang)}

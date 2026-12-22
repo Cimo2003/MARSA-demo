@@ -19,7 +19,6 @@ export const planCopy = {
     'Si une boutique n’a plus de confirmations WhatsApp, ajoutez-en 500 pour 750 DA avec votre prochain paiement, ou confirmez à la main.',
     'إذا نفدت تأكيدات واتساب لمتجر، أضف 500 تأكيد مقابل 750 دج مع دفعتك القادمة، أو أكّد الطلبات يدويًا.',
   ],
-  limOrders: ['orders a month', 'commandes par mois', 'طلب في الشهر'],
   unlOrders: ['Unlimited orders', 'Commandes illimitées', 'طلبات غير محدودة'],
   limTeam: ['team members', 'membres d’équipe', 'أعضاء في الفريق'],
   limAi: ['assistant requests', 'demandes à l’assistant', 'طلب للمساعد'],

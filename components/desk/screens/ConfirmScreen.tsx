@@ -38,10 +38,13 @@ export function ConfirmScreen() {
       setTally((t) => ({ ...t, [k]: t[k] + 1 }));
       setFlash(k);
     }
-    setTimeout(() => {
-      setFlash(null);
-      setI((v) => v + 1);
-    }, k === 'skip' ? 0 : 260);
+    setTimeout(
+      () => {
+        setFlash(null);
+        setI((v) => v + 1);
+      },
+      k === 'skip' ? 0 : 260,
+    );
   };
 
   useEffect(() => {
@@ -87,7 +90,7 @@ export function ConfirmScreen() {
         (() => {
           const cu = customerById(o.customer);
           const level = o.likely >= 0.75 ? 'high' : o.likely >= 0.5 ? 'mid' : 'low';
-          const why = o.duplicateOf ? c.whyLow : o.wa === 'noReply' ? c.whyNoReply : c.whyGood;
+          const why = o.duplicateOf ? c.whyLow : o.wa === 'noReply' ? c.whyNoReply : o.wa === 'toCall' ? c.whyCall : o.wa === 'read' ? (o.source === 'landing' ? c.whyGood : c.whyRead) : c.whyNew;
           return (
             <article
               key={o.id}
@@ -172,19 +175,25 @@ export function ConfirmScreen() {
                     {c.rConfirmed}
                   </span>
                 </button>
-                <button type="button" onClick={() => act('n')} className="flex h-14 items-center justify-center gap-1.5 rounded-xl bg-white text-[15px] font-medium shadow-[inset_0_0_0_1px_var(--color-edge)] hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)]">
+                <button
+                  type="button"
+                  onClick={() => act('n')}
+                  className="flex h-14 items-center justify-center gap-1.5 rounded-xl bg-white text-[15px] font-medium shadow-[inset_0_0_0_1px_var(--color-edge)] hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)]"
+                >
                   <IcPhone size={16} />
                   {c.rNoAnswer}
                 </button>
-                <button type="button" onClick={() => act('x')} className="flex h-14 items-center justify-center gap-1.5 rounded-xl bg-white text-[15px] font-medium text-danger-strong shadow-[inset_0_0_0_1px_var(--color-edge)] hover:shadow-[inset_0_0_0_1.5px_var(--color-danger-edge)]">
+                <button
+                  type="button"
+                  onClick={() => act('x')}
+                  className="flex h-14 items-center justify-center gap-1.5 rounded-xl bg-white text-[15px] font-medium text-danger-strong shadow-[inset_0_0_0_1px_var(--color-edge)] hover:shadow-[inset_0_0_0_1.5px_var(--color-danger-edge)]"
+                >
                   <IcClose size={16} />
                   {c.rCancel}
                 </button>
               </div>
               <div className="mt-3 flex items-center justify-between gap-3">
-                <p className="hidden items-center gap-1.5 text-[12.5px] text-muted sm:flex">
-                  {c.keys}
-                </p>
+                <p className="hidden items-center gap-1.5 text-[12.5px] text-muted sm:flex">{c.keys}</p>
                 <button type="button" onClick={() => act('skip')} className="ms-auto text-[14px] text-muted hover:text-ink">
                   {c.skip}
                 </button>

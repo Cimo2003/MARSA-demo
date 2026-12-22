@@ -19,7 +19,7 @@ export function Pricing({ c, lang }: { c: LandingCopy; lang: Lang }) {
   const limits = (id: (typeof PLAN_IDS)[number]) => {
     const l = PLAN_LIMITS[id];
     return [
-      l.orders === null ? c.unlOrders : `${n(l.orders)} ${c.limOrders}`,
+      c.unlOrders,
       `${n(l.team)} ${c.limTeam}`,
       l.landingPages === null ? c.unlPages : `${n(l.landingPages)} ${c.limPages}`,
       `${n(l.assistant)} ${c.limAi}`,

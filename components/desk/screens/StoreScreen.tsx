@@ -5,20 +5,19 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { tr } from '@/lib/i18n';
 import { useCopy } from '@/lib/use-copy';
-import { PLAN_LIMITS } from '@/content/common';
 import { aiCopy } from '@/content/desk/assistant';
-import { storeCopy } from '@/content/desk/editor';
+import { editorCopy, storeCopy } from '@/content/desk/editor';
+import { shellCopy } from '@/content/desk/shell';
 import { STORE_LOOKS } from '@/components/landing/data/store-demo';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { deskStore } from '@/lib/demo-store';
 import { STORE_DOMAIN } from '@/lib/site';
 import { productById } from '@/lib/desk/data';
-import { DEFAULT_SITE } from '@/lib/desk/site';
-import { desk, landingPagesOf, productsOf, usageOf, useDesk } from '@/lib/desk/store';
+import { desk, landingPagesOf, limitsOf, liveSiteOf, productsOf, sectionsOf, siteOf, usageOf, useDesk } from '@/lib/desk/store';
 import { StoreCanvas } from '../editor/StoreCanvas';
 import { useDeskUi } from '../DeskProvider';
 import { IcCopy, IcExternal, IcSparkle } from '../icons-extra';
-import { ago, btn, fill, num, PageHead, pct, Screen, Thumb, useNow, useTab, useToast } from '../ui';
+import { ago, btn, Empty, fill, num, PageHead, pct, Screen, Thumb, useNow, useTab, useToast } from '../ui';
 
 const TABS = ['site', 'landing', 'domain'] as const;
 
@@ -48,19 +47,20 @@ export function StoreScreen() {
         tab={tab}
         onTab={(t) => setTab(t as (typeof TABS)[number])}
       />
-      {tab === 'site' && <SiteTab address={address} editor={editor} toast={toast} />}
-      {tab === 'landing' && <LandingTab address={address} toast={toast} />}
-      {tab === 'domain' && <DomainTab address={address} />}
+      {tab === 'site' && <SiteTab name={store.name} slug={store.slug} address={address} editor={editor} toast={toast} />}
+      {tab === 'landing' && <LandingTab slug={store.slug} toast={toast} />}
+      {tab === 'domain' && <DomainTab key={store.slug} name={store.name} address={address} />}
       {toastNode}
     </Screen>
   );
 }
 
-function SiteTab({ address, editor, toast }: { address: string; editor: string; toast: (m: string) => void }) {
+function SiteTab({ name, slug, address, editor, toast }: { name: string; slug: string; address: string; editor: string; toast: (m: string) => void }) {
   const { c, lang } = useCopy(storeCopy);
   const s = useDesk();
   const now = useNow();
-  const site = s.site ?? DEFAULT_SITE;
+  const site = siteOf(s);
+  const live = !!liveSiteOf(s);
   const published = s.storePublishedAt ?? -2 * 24 * 60;
   const rows = c.pageRows.split('|');
   const box = useRef<HTMLDivElement>(null);
@@ -78,34 +78,37 @@ function SiteTab({ address, editor, toast }: { address: string; editor: string; 
         <SmartLink href={editor} className="group block overflow-hidden rounded-xl shadow-[0_0_0_1px_var(--color-line)] no-underline">
           <div ref={box} className="relative h-[300px] overflow-hidden bg-white" aria-hidden="true" inert>
             <div className="pointer-events-none absolute start-0 top-0 origin-top-left rtl:origin-top-right" style={{ width: 1180, transform: `scale(${k})` }}>
-              <StoreCanvas site={site} page="home" lang={lang} products={productsOf(s)} selected={null} flash={[]} onSelect={() => {}} />
+              <StoreCanvas site={site} sections={sectionsOf(s, site, 'home')} storeName={name} lang={lang} products={productsOf(s)} />
             </div>
           </div>
         </SmartLink>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="flex items-center gap-2 text-[15.5px] font-medium">
-              <span className={cn('size-2 rounded-full', s.siteDraft ? 'bg-[#E59A1A]' : 'bg-success')} />
+              <span className={cn('size-2 rounded-full', !live ? 'bg-track' : s.siteDraft ? 'bg-[#E59A1A]' : 'bg-success')} />
               {address}
             </p>
-            <p className="mt-0.5 text-[13.5px] text-muted">{s.siteDraft ? c.draftWaiting : fill(c.liveSince, { t: ago(published, lang, now).toLowerCase() })}</p>
+            <p className="mt-0.5 text-[13.5px] text-muted">{!live ? c.notLive : s.siteDraft ? c.draftWaiting : fill(c.liveSince, { t: ago(published, lang, now).toLowerCase() })}</p>
           </div>
           <div className="flex gap-2">
-            {s.siteDraft && (
+            {(s.siteDraft || !live) && (
               <button
                 type="button"
                 className={btn('ghost')}
                 onClick={() => {
                   desk.publishStore();
-                  toast(c.publishNow);
+                  toast(tr(editorCopy.published, lang));
                 }}
               >
                 {c.publishNow}
               </button>
             )}
-            <a href={`https://${address}`} onClick={(e) => e.preventDefault()} className={btn('quiet')}>
-              <IcExternal size={15} />
-            </a>
+            {live && (
+              <a href={`/${lang}/shop?store=${slug}`} target="_blank" rel="noreferrer" className={btn('quiet')}>
+                {tr(shellCopy.viewStore, lang)}
+                <IcExternal size={15} />
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -117,7 +120,7 @@ function SiteTab({ address, editor, toast }: { address: string; editor: string; 
             {rows.map((r, i) => (
               <li key={r} className="flex items-center justify-between border-b border-line py-2.5 last:border-0">
                 <span className="text-[15px]">{r}</span>
-                <SmartLink href={i < 2 ? editor : editor} className="text-[14px] font-medium text-brand no-underline hover:underline">
+                <SmartLink href={i ? `${editor}?page=product` : editor} className="text-[14px] font-medium text-brand no-underline hover:underline">
                   {c.editPage}
                 </SmartLink>
               </li>
@@ -153,26 +156,31 @@ function SiteTab({ address, editor, toast }: { address: string; editor: string; 
   );
 }
 
-function LandingTab({ address, toast }: { address: string; toast: (m: string) => void }) {
+function LandingTab({ slug, toast }: { slug: string; toast: (m: string) => void }) {
   const { c, lang } = useCopy(storeCopy);
   const { ask } = useDeskUi();
   const s = useDesk();
   const pages = landingPagesOf(s);
-  const limit = PLAN_LIMITS.Growth.landingPages;
+  const limit = limitsOf(s).landingPages;
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[60ch] text-[15px] text-slate">{c.lpLede}</p>
-        <button type="button" className={btn('ghost')} onClick={() => ask(tr(aiCopy.sLanding, lang))}>
+        <button type="button" className={btn('ghost')} onClick={() => ask(tr(aiCopy.sLandingAny, lang))}>
           <IcSparkle size={16} />
           {c.lpNew}
         </button>
       </div>
-      <ul className="mt-5 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)]">
+      {!pages.length && (
+        <div className="mt-5">
+          <Empty title={c.lpNone} text={c.lpNoneP} />
+        </div>
+      )}
+      <ul className={cn('mt-5 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)]', !pages.length && 'hidden')}>
         {pages.map((lp) => {
           const p = productById(lp.product);
           const live = lp.status === 'live';
-          const link = `${address}/p/${lp.product}`;
+          const link = `/${lang}/shop?store=${slug}&page=${lp.id}`;
           return (
             <li key={lp.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-4 py-3.5 last:border-0">
               <span className="flex min-w-[240px] flex-1 items-center gap-3">
@@ -192,13 +200,21 @@ function LandingTab({ address, toast }: { address: string; toast: (m: string) =>
                 <span className="text-[13.5px] text-muted">{c.lpNew0}</span>
               )}
               <span className="flex items-center gap-1">
+                <SmartLink href={`/${lang}/editor?page=${lp.id}`} className={btn('ghost', 'sm')}>
+                  {c.lpEdit}
+                </SmartLink>
+                {live && (
+                  <a href={link} target="_blank" rel="noreferrer" aria-label={c.lpView} title={c.lpView} className="grid size-9 place-items-center rounded-lg text-slate hover:bg-mist hover:text-ink">
+                    <IcExternal size={16} />
+                  </a>
+                )}
                 <button
                   type="button"
                   aria-label={c.copyLink}
                   title={c.copyLink}
                   className="grid size-9 place-items-center rounded-lg text-slate hover:bg-mist hover:text-ink"
                   onClick={() => {
-                    navigator.clipboard?.writeText(`https://${link}`).catch(() => {});
+                    navigator.clipboard?.writeText(window.location.origin + link).catch(() => {});
                     toast(c.copied);
                   }}
                 >
@@ -212,7 +228,7 @@ function LandingTab({ address, toast }: { address: string; toast: (m: string) =>
           );
         })}
       </ul>
-      <p className="mt-3 text-[13.5px] text-muted">{fill(c.lpUsage, { n: usageOf(s).landingPages, m: limit ?? '∞' })}</p>
+      <p className="mt-3 text-[13.5px] text-muted">{limit === null ? fill(c.lpUsageAny, { n: usageOf(s).landingPages }) : fill(c.lpUsage, { n: usageOf(s).landingPages, m: limit })}</p>
     </div>
   );
 }
@@ -226,8 +242,22 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-function DomainTab({ address }: { address: string }) {
-  const { c, lang } = useCopy(storeCopy);
+function DomainTab({ name, address }: { name: string; address: string }) {
+  const { c: base, lang } = useCopy(storeCopy);
+  const s = useDesk();
+  const list = productsOf(s)
+    .slice(0, 3)
+    .map((p) => p.name[lang])
+    .join(lang === 'ar' ? '، ' : ', ');
+  // The sample store has its own text; any other gets one from its name and products.
+  const c = s.sample
+    ? base
+    : {
+        ...base,
+        seoTitleV: fill(base.seoTitleAny, { store: name }),
+        seoDescV: fill(base.seoDescAny, { list: list || name }),
+        domainPh: `${address.split('.')[0]!.replace(/-/g, '')}.dz`,
+      };
   const [domain, setDomain] = useState('');
   const [checking, setChecking] = useState(false);
   const [title, setTitle] = useState('');
@@ -247,7 +277,7 @@ function DomainTab({ address }: { address: string }) {
         </div>
         <div>
           <h2 className="text-[16px] font-semibold">{c.ownDomain}</h2>
-          <p className="mt-1 text-[14px] text-muted">{c.ownDomainP}</p>
+          <p className="mt-1 text-[14px] text-muted">{fill(c.ownDomainP, { n: limitsOf(s).domains })}</p>
           <form
             className="mt-3 flex gap-2"
             onSubmit={(e) => {
@@ -307,7 +337,13 @@ function DomainTab({ address }: { address: string }) {
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="text-[13.5px] text-slate">{c.seoDesc}</span>
-          <textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={shownDesc} className="resize-none rounded-lg border border-edge bg-white px-3 py-2.5 text-[15px] outline-none focus:border-brand" />
+          <textarea
+            rows={3}
+            value={desc}
+            onChange={(e) => setDesc(e.target.value)}
+            placeholder={shownDesc}
+            className="resize-none rounded-lg border border-edge bg-white px-3 py-2.5 text-[15px] outline-none focus:border-brand"
+          />
         </label>
         <div>
           <p className="mb-2 text-[13.5px] text-slate">{c.googlePreview}</p>

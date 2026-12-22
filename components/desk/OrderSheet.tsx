@@ -6,7 +6,7 @@ import { tr } from '@/lib/i18n';
 import { useCopy } from '@/lib/use-copy';
 import { aiCopy } from '@/content/desk/assistant';
 import { ordersCopy } from '@/content/desk/orders';
-import { costOf, customerById, ORDERS, productById, subtotalOf, totalOf } from '@/lib/desk/data';
+import { costOf, customerById, productById, subtotalOf, totalOf } from '@/lib/desk/data';
 import { desk, ordersOf, useDesk, type LiveOrder } from '@/lib/desk/store';
 import { useDeskUi } from './DeskProvider';
 import { IcBlock, IcCheck, IcPhone, IcSparkle, IcWarning, IcWhatsApp } from './icons-extra';
@@ -20,19 +20,26 @@ export function OrderSheet({ order, onClose }: { order: LiveOrder | null; onClos
   const s = useDesk();
   const [note, setNote] = useState('');
   useEffect(() => setNote(order?.note ?? ''), [order?.id, order?.note]);
-  if (!order) return <Sheet open={false} onClose={onClose} title="">{null}</Sheet>;
+  if (!order)
+    return (
+      <Sheet open={false} onClose={onClose} title="">
+        {null}
+      </Sheet>
+    );
 
   const o = ordersOf(s).find((x) => x.id === order.id) ?? order;
   const cu = customerById(o.customer);
   const blocked = s.blocked.includes(cu.id);
-  const history = ORDERS.filter((x) => x.customer === cu.id);
+  const history = ordersOf(s).filter((x) => x.customer === cu.id);
   const delivered = history.filter((x) => x.status === 'delivered').length;
   const src = tr(ordersCopy[`src_${o.source}` as keyof typeof ordersCopy], lang);
 
   // Timeline: every step reached so far.
   const reached = o.status === 'cancelled' || o.status === 'returned' ? 2 : STEPS.indexOf(o.status as (typeof STEPS)[number]);
-  const tl: string[] = [fill(c.tlPlaced, { src }), c.tlWa];
-  if (o.wa === 'read' || o.wa === 'noReply' || reached >= 1) tl.push(c.tlRead);
+  const byWa = o.wa !== 'toCall' && o.wa !== 'manual';
+  const tl: string[] = [fill(c.tlPlaced, { src })];
+  if (byWa) tl.push(c.tlWa);
+  if (byWa && (o.wa === 'read' || o.wa === 'noReply' || reached >= 1)) tl.push(c.tlRead);
   if (reached >= 1) tl.push(c.tlConfirmed);
   if (reached >= 2 && o.status !== 'cancelled') tl.push(c.tlReady);
   if (reached >= 3 || o.status === 'returned') tl.push(fill(c.tlShipped, { t: o.tracking ?? '' }));
@@ -132,7 +139,7 @@ export function OrderSheet({ order, onClose }: { order: LiveOrder | null; onClos
                       {it.size ? `${fill(c.size, { s: it.size })} · ` : ''}× {it.qty}
                     </span>
                   </span>
-                  <span className="text-[15px] tabular-nums">{money(p.price * it.qty, lang)}</span>
+                  <span className="text-[15px] tabular-nums">{money(subtotalOf({ items: [it] }), lang)}</span>
                 </li>
               );
             })}

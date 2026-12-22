@@ -1,0 +1,37 @@
+// What shoppers read in the storefront, outside the texts the merchant writes.
+import type { Dictionary } from '@/lib/i18n';
+
+export const shopCopy = {
+  qty: ['Quantity', 'Quantité', 'الكمية'],
+  save: ['{q} for {p}', '{q} pour {p}', '{q} بـ {p}'],
+  coupon: ['Coupon', 'Code promo', 'كوبون'],
+  apply: ['Apply', 'Appliquer', 'تطبيق'],
+  couponOk: ['{x} applied', '{x} appliqué', 'طُبّق {x}'],
+  couponNo: ['This code doesn’t work', 'Ce code ne fonctionne pas', 'هذا الرمز غير صالح'],
+  products: ['Products', 'Produits', 'المنتجات'],
+  pickWilaya: ['Choose your wilaya', 'Choisissez votre wilaya', 'اختر ولايتك'],
+  eName: ['Write your full name', 'Écrivez votre nom complet', 'اكتب اسمك الكامل'],
+  ePhone: ['Write a mobile number, like 0551 23 45 67', 'Écrivez un numéro mobile, comme 0551 23 45 67', 'اكتب رقم هاتف محمول مثل 0551 23 45 67'],
+  eWilaya: ['Choose your wilaya', 'Choisissez votre wilaya', 'اختر ولايتك'],
+  eCommune: ['Write your commune', 'Écrivez votre commune', 'اكتب بلديتك'],
+  refused: [
+    'This store can’t take an order from this number. Message the store to order.',
+    'Cette boutique n’accepte pas de commande avec ce numéro. Écrivez-lui pour commander.',
+    'لا يمكن لهذا المتجر قبول طلب من هذا الرقم. راسل المتجر للطلب.',
+  ],
+  soldOut: ['Sold out', 'Épuisé', 'نفد'],
+  left: ['Only {n} left', 'Plus que {n}', 'بقيت {n} فقط'],
+  noProducts: ['Products appear here once you add them', 'Les produits s’affichent ici dès que vous en ajoutez', 'تظهر المنتجات هنا بمجرد إضافتها'],
+  soonT: ['{store} opens soon', '{store} ouvre bientôt', '{store} يفتح قريبًا'],
+  soonP: ['The store isn’t published yet.', 'La boutique n’est pas encore publiée.', 'لم يُنشر المتجر بعد.'],
+  soonA: ['This is my store, open the builder', 'C’est ma boutique, ouvrir l’éditeur', 'هذا متجري، افتح المحرّر'],
+  gone: ['This page is no longer online', 'Cette page n’est plus en ligne', 'هذه الصفحة لم تعد متاحة'],
+  toShop: ['Go to the store', 'Aller à la boutique', 'الذهاب إلى المتجر'],
+  thanksT: ['Thank you, {name}', 'Merci {name}', 'شكرًا {name}'],
+  thanksP: ['Your order {id} is in. You pay {m} when it arrives.', 'Votre commande {id} est enregistrée. Vous payez {m} à la livraison.', 'سُجّل طلبك {id}. تدفع {m} عند الاستلام.'],
+  waNext: ['Confirm it on WhatsApp:', 'Confirmez-la sur WhatsApp :', 'أكّده على واتساب:'],
+  callNext: ['The store will call you to confirm.', 'La boutique vous appelle pour confirmer.', 'سيتصل بك المتجر للتأكيد.'],
+  confirmed: ['Confirmed. We are preparing your parcel.', 'Confirmé. Nous préparons votre colis.', 'تم التأكيد. نجهّز طردك الآن.'],
+  cancelled: ['Cancelled. Nothing will be sent.', 'Annulé. Rien ne sera envoyé.', 'أُلغي الطلب. لن يُرسل شيء.'],
+  keep: ['Keep shopping', 'Continuer mes achats', 'متابعة التسوق'],
+} as const satisfies Dictionary;

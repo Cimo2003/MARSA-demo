@@ -137,4 +137,24 @@ export const describeCopy = {
     '{p} assez grand pour l’essentiel du quotidien. Paiement à la livraison.',
     '{p} يتّسع لأغراضك اليومية. الدفع عند الاستلام.',
   ],
+  beauty: [
+    '{p} for your daily routine. The ingredients are on the label: check them if your skin is sensitive. Pay on delivery.',
+    '{p} pour votre routine quotidienne. Les ingrédients sont sur l’étiquette : vérifiez-les si votre peau est sensible. Paiement à la livraison.',
+    '{p} لعنايتك اليومية. المكوّنات مذكورة على الملصق، راجعها إن كانت بشرتك حساسة. الدفع عند الاستلام.',
+  ],
+  phone: [
+    '{p}. Not sure it fits your phone? Send us the model on WhatsApp before you order. Pay on delivery.',
+    '{p}. Un doute sur la compatibilité ? Envoyez-nous le modèle de votre téléphone sur WhatsApp avant de commander. Paiement à la livraison.',
+    '{p}. لست متأكدًا أنه يناسب هاتفك؟ أرسل لنا الطراز على واتساب قبل الطلب. الدفع عند الاستلام.',
+  ],
+  home: [
+    '{p}, packed with care for the road. Pay on delivery.',
+    '{p}, emballé avec soin pour le transport. Paiement à la livraison.',
+    '{p}، مغلّف بعناية للنقل. الدفع عند الاستلام.',
+  ],
+  other: [
+    '{p}, delivered to your door or to a stop desk. Pay on delivery.',
+    '{p}, livré chez vous ou en point relais. Paiement à la livraison.',
+    '{p}، يصلك إلى المنزل أو إلى مكتب التوصيل. الدفع عند الاستلام.',
+  ],
 } as const satisfies Dictionary;

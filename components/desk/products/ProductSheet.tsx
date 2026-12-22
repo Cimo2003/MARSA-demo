@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { tr } from '@/lib/i18n';
 import { useCopy } from '@/lib/use-copy';
 import { describeCopy, productsCopy } from '@/content/desk/products';
-import { PRODUCTS, type MissingInfo, type Product } from '@/lib/desk/data';
+import { type MissingInfo, type Product } from '@/lib/desk/data';
 import { shrinkPhoto } from '@/lib/desk/photo';
 import { desk, landingPagesOf, ordersOf, productsOf, soldBy, useDesk } from '@/lib/desk/store';
 import { SmartLink } from '@/components/ui/SmartLink';
@@ -36,21 +36,35 @@ export function ProductSheet({ id, onClose, onSaved }: { id: string | null; onCl
     return () => clearTimeout(t);
   }, [draft]);
 
-  if (!p) return <Sheet open={false} onClose={onClose} title="">{null}</Sheet>;
+  if (!p)
+    return (
+      <Sheet open={false} onClose={onClose} title="">
+        {null}
+      </Sheet>
+    );
 
   const orders = ordersOf(s);
-  const days = Array.from({ length: 14 }, (_, i) => soldBy(orders.filter((o) => o.daysAgo === 13 - i), 14)[p.id] ?? 0);
+  const days = Array.from(
+    { length: 14 },
+    (_, i) =>
+      soldBy(
+        orders.filter((o) => o.daysAgo === 13 - i),
+        14,
+      )[p.id] ?? 0,
+  );
   const sold14 = days.reduce((a, b) => a + b, 0);
   const per7 = soldBy(orders, 7)[p.id] ?? 0;
   const profit = p.price - p.cost;
   const page = landingPagesOf(s).find((lp) => lp.product === p.id);
-  const known = PRODUCTS.some((x) => x.id === p.id);
   const desc = s.descriptions[p.id];
   const written = (l: typeof lang) => fill(tr(describeCopy[p.category], l), { p: p.name[l] });
 
   const keep = () => {
     if (!draft) return;
-    if (draft.what === 'description') desk.fix(p.id, 'description', { description: { en: written('en'), fr: written('fr'), ar: written('ar') } });
+    if (draft.what === 'description')
+      desk.fix(p.id, 'description', {
+        description: { en: written('en'), fr: written('fr'), ar: written('ar') },
+      });
     else desk.fix(p.id, draft.what);
     setDraft(null);
   };
@@ -78,13 +92,7 @@ export function ProductSheet({ id, onClose, onSaved }: { id: string | null; onCl
       footer={
         <div className="flex w-full items-center gap-2">
           <label className="me-auto flex cursor-pointer items-center gap-2.5 text-[14px]">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={p.status === 'active'}
-              onChange={(e) => desk.setHidden(p.id, !e.target.checked)}
-              className="peer sr-only"
-            />
+            <input type="checkbox" role="switch" checked={p.status === 'active'} onChange={(e) => desk.setHidden(p.id, !e.target.checked)} className="peer sr-only" />
             <span className="relative h-5 w-9 rounded-full bg-track transition-colors peer-checked:bg-success peer-focus-visible:outline-2 peer-focus-visible:outline-brand after:absolute after:start-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4 rtl:peer-checked:after:-translate-x-4" />
             {p.status === 'active' ? c.active : c.hidden}
           </label>
@@ -239,21 +247,17 @@ export function ProductSheet({ id, onClose, onSaved }: { id: string | null; onCl
         <section className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
           <div>
             <h3 className="text-[15px] font-semibold">{c.landing}</h3>
-            <p className="mt-0.5 text-[14px] text-muted">
-              {page ? fill(c.landingLive, { v: num(page.visits, lang), o: num(page.orders, lang) }) : c.landingNone}
-            </p>
+            <p className="mt-0.5 text-[14px] text-muted">{page ? fill(c.landingLive, { v: num(page.visits, lang), o: num(page.orders, lang) }) : c.landingNone}</p>
           </div>
           {page ? (
-            <SmartLink href={`${BASE}/store?tab=landing`} className={btn('ghost', 'sm')}>
+            <SmartLink href={`/editor?page=${page.id}`} className={btn('ghost', 'sm')}>
               {c.landing}
             </SmartLink>
           ) : (
-            known && (
-              <button type="button" className={btn('ghost', 'sm')} onClick={() => ask(fill(c.aiLanding, { p: p.name[lang] }), [p.id])}>
-                <IcSparkle size={15} />
-                {c.makeLanding}
-              </button>
-            )
+            <button type="button" className={btn('ghost', 'sm')} onClick={() => ask(fill(c.aiLanding, { p: p.name[lang] }), [p.id])}>
+              <IcSparkle size={15} />
+              {c.makeLanding}
+            </button>
           )}
         </section>
       </div>

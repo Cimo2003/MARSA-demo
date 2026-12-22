@@ -6,7 +6,7 @@ import { WILAYAS, ZONE_PRICES } from './wilayas';
 
 // ---------- products ----------
 
-export type ProductCategory = 'dresses' | 'accessories' | 'shoes' | 'bags';
+export type ProductCategory = 'dresses' | 'accessories' | 'shoes' | 'bags' | 'beauty' | 'phone' | 'home' | 'other';
 export type MissingInfo = 'photo' | 'description' | 'translation';
 
 export interface Product {
@@ -199,6 +199,10 @@ export interface AddedProduct {
   price: number;
   stock: number;
   fromPhoto: boolean;
+  /** Set on the products MARSA adds when it builds a store. */
+  image?: string;
+  position?: string;
+  category?: ProductCategory;
 }
 
 export function addedToProduct(a: AddedProduct): Product {
@@ -208,16 +212,39 @@ export function addedToProduct(a: AddedProduct): Product {
     price: a.price,
     cost: Math.round(a.price * 0.48),
     stock: a.stock,
-    image: a.fromPhoto ? PHOTO_DRAFT.image : undefined,
-    position: a.fromPhoto ? PHOTO_DRAFT.position : undefined,
+    image: a.image ?? (a.fromPhoto ? PHOTO_DRAFT.image : undefined),
+    position: a.position ?? (a.fromPhoto ? PHOTO_DRAFT.position : undefined),
     tint: '#EEF1FA',
-    category: 'bags',
+    category: a.category ?? (a.fromPhoto ? 'bags' : 'other'),
     status: 'active',
-    missing: a.fromPhoto ? [] : ['photo', 'description'],
+    missing: a.fromPhoto || a.image ? [] : ['photo', 'description'],
   };
 }
 
-export const productById = (id: string) => PRODUCTS.find((p) => p.id === id)!;
+/**
+ * The current store's own products and buyers, set by the dashboard store (lib/desk/store.ts)
+ * whenever its data changes, so lookups by id work for every store and not only the sample.
+ */
+let live: { products: readonly Product[]; customers: readonly Customer[] } = { products: [], customers: [] };
+export function setLiveRecords(next: typeof live) {
+  live = next;
+}
+
+/** Shown for a product that was removed after someone ordered it. */
+const REMOVED: Product = {
+  id: 'removed',
+  name: { en: 'Removed product', fr: 'Produit supprimé', ar: 'منتج محذوف' },
+  price: 0,
+  cost: 0,
+  stock: 0,
+  tint: '#EEF1FA',
+  category: 'other',
+  status: 'draft',
+  missing: [],
+};
+
+export const productById = (id: string): Product =>
+  live.products.find((p) => p.id === id) ?? PRODUCTS.find((p) => p.id === id) ?? REMOVED;
 
 // ---------- seeded random ----------
 
@@ -314,18 +341,22 @@ export const CUSTOMERS: Customer[] = NAMES.map((name, i) => {
 CUSTOMERS[29]!.blocked = true;
 CUSTOMERS[29]!.note = 'Refused 2 parcels';
 
-export const customerById = (id: string) => CUSTOMERS.find((c) => c.id === id)!;
+export const customerById = (id: string): Customer =>
+  CUSTOMERS.find((c) => c.id === id) ?? live.customers.find((c) => c.id === id) ?? { id, name: '', phone: '', wilaya: 16, commune: '' };
 
 // ---------- orders ----------
 
 export type OrderStatus = 'toConfirm' | 'confirmed' | 'ready' | 'shipped' | 'delivered' | 'returned' | 'cancelled';
-export type WaStatus = 'sent' | 'read' | 'noReply' | 'confirmed' | 'cancelled' | 'manual';
+export type WaStatus = 'toCall' | 'sent' | 'read' | 'noReply' | 'confirmed' | 'cancelled' | 'manual';
 export type OrderSource = 'store' | 'landing' | 'tiktok' | 'facebook' | 'instagram';
 
 export interface OrderItem {
   product: string;
   qty: number;
   size?: string;
+  /** Price and cost of one piece when it was ordered. */
+  price?: number;
+  cost?: number;
 }
 
 export interface Order {
@@ -349,9 +380,9 @@ export interface Order {
 }
 
 export const subtotalOf = (o: Pick<Order, 'items'>) =>
-  o.items.reduce((s, it) => s + productById(it.product).price * it.qty, 0);
+  Math.round(o.items.reduce((s, it) => s + (it.price ?? productById(it.product).price) * it.qty, 0));
 export const costOf = (o: Pick<Order, 'items'>) =>
-  o.items.reduce((s, it) => s + productById(it.product).cost * it.qty, 0);
+  o.items.reduce((s, it) => s + (it.cost ?? productById(it.product).cost) * it.qty, 0);
 export const totalOf = (o: Pick<Order, 'items' | 'fee'>) => subtotalOf(o) + o.fee;
 
 const feeFor = (wilaya: number, delivery: 'home' | 'desk') =>
@@ -377,6 +408,8 @@ function build(): Order[] {
       source: o.source ?? SOURCES[Math.floor(r() * SOURCES.length)]!,
       likely: o.likely ?? 0.6 + r() * 0.35,
       ...o,
+      // Kept on the order, so changing a price later doesn't rewrite past sales.
+      items: o.items.map((it) => ({ price: productById(it.product).price, cost: productById(it.product).cost, ...it })),
     };
     out.push(order);
     return order;
@@ -504,6 +537,12 @@ export const QTY_OFFERS: readonly QtyOffer[] = [
   { product: 'p3', tiers: [[2, 4200], [3, 5900]], status: 'active' },
   { product: 'p10', tiers: [[2, 3200]], status: 'paused' },
 ];
+
+/** What `qty` pieces cost, with the store's quantity offer when there is one. */
+export function priceFor(p: Product, qty: number, offers: readonly QtyOffer[]): number {
+  const tier = offers.find((o) => o.product === p.id && o.status === 'active')?.tiers.find(([q]) => q === qty);
+  return tier ? tier[1] : p.price * qty;
+}
 
 export const PIXELS = [
   { id: 'meta', name: 'Meta', connected: true, events: 1284 },

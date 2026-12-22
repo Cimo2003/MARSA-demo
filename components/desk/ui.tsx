@@ -1,7 +1,8 @@
 'use client';
 // Building blocks shared by the dashboard screens.
+import { fillCount as fill } from '@/lib/singular';
 import { wilayaName } from '@/lib/desk/wilayas';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/cn';
 import { formatMoney, formatNumber, tr, type Lang } from '@/lib/i18n';
@@ -14,8 +15,7 @@ import { IcClose, IcWhatsApp } from './icons-extra';
 // ---------- text ----------
 
 /** "{n} orders" + { n: 3 } -> "3 orders". */
-export const fill = (t: string, p: Record<string, string | number>) =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(p[k] ?? ''));
+export { fill };
 
 export const money = (n: number, lang: Lang) => formatMoney(n, lang);
 export const num = (n: number, lang: Lang) => formatNumber(n, lang);
@@ -56,6 +56,15 @@ export function ago(at: number, lang: Lang, now: number | null) {
   return fill(tr(shellCopy.daysAgo, lang), { n: Math.round(mins / 1440) });
 }
 
+/** False during the server render and hydration, true once the visitor's own data can be shown. */
+export const useHydrated = () =>
+  useSyncExternalStore(
+    NEVER,
+    () => true,
+    () => false,
+  );
+const NEVER = () => () => {};
+
 /** The current time, once the page runs in the browser (null during the server render). */
 export function useNow(every = 30000) {
   const [now, setNow] = useState<number | null>(null);
@@ -94,9 +103,7 @@ export function PageHead({
     <header className={cn('flex flex-col gap-5', className)}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-[clamp(1.45rem,1.1rem+0.9vw,1.9rem)] leading-tight font-semibold tracking-[-0.02em]">
-            {title}
-          </h1>
+          <h1 className="text-[clamp(1.45rem,1.1rem+0.9vw,1.9rem)] leading-tight font-semibold tracking-[-0.02em]">{title}</h1>
           {lede && <p className="mt-1.5 max-w-[60ch] text-[15px] text-muted">{lede}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -110,17 +117,10 @@ export function PageHead({
               type="button"
               aria-selected={t.id === tab}
               onClick={() => onTab?.(t.id)}
-              className={cn(
-                'relative flex flex-none items-center gap-1.5 pb-3 text-[15px] whitespace-nowrap',
-                t.id === tab ? 'font-medium text-ink' : 'text-muted hover:text-ink',
-              )}
+              className={cn('relative flex flex-none items-center gap-1.5 pb-3 text-[15px] whitespace-nowrap', t.id === tab ? 'font-medium text-ink' : 'text-muted hover:text-ink')}
             >
               {t.label}
-              {t.count !== undefined && (
-                <span className={cn('text-[13px] tabular-nums', t.id === tab ? 'text-ink' : 'text-faint')}>
-                  {t.count}
-                </span>
-              )}
+              {t.count !== undefined && <span className={cn('text-[13px] tabular-nums', t.id === tab ? 'text-ink' : 'text-faint')}>{t.count}</span>}
               {t.id === tab && <span className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-ink" />}
             </button>
           ))}
@@ -132,11 +132,7 @@ export function PageHead({
 
 /** Screen body: wide enough for tables, with room for the assistant panel. */
 export function Screen({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn('mx-auto flex w-full max-w-[1240px] flex-col gap-7 px-[clamp(16px,3vw,40px)] pt-7 pb-24', className)}>
-      {children}
-    </div>
-  );
+  return <div className={cn('mx-auto flex w-full max-w-[1240px] flex-col gap-7 px-[clamp(16px,3vw,40px)] pt-7 pb-24', className)}>{children}</div>;
 }
 
 /** The current tab, kept in the address (?tab=) so links and the back button work. */
@@ -176,11 +172,7 @@ export function btn(kind: keyof typeof BTN = 'ghost', size: 'sm' | 'md' = 'md') 
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return (
-    <kbd className="inline-grid h-5 min-w-5 place-items-center rounded border border-line bg-white px-1 font-sans text-[11px] text-muted">
-      {children}
-    </kbd>
-  );
+  return <kbd className="inline-grid h-5 min-w-5 place-items-center rounded border border-line bg-white px-1 font-sans text-[11px] text-muted">{children}</kbd>;
 }
 
 /** Product photo, or a soft tile with its initials when there is no photo yet. */
@@ -189,19 +181,17 @@ export function Thumb({ product, size = 40, className }: { product: Product; siz
   const name = product.name[lang];
   return product.image ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={product.image}
-      alt=""
-      width={size}
-      height={size}
-      className={cn('flex-none rounded-md object-cover', className)}
-      style={{ width: size, height: size, objectPosition: product.position }}
-    />
+    <img src={product.image} alt="" width={size} height={size} className={cn('flex-none rounded-md object-cover', className)} style={{ width: size, height: size, objectPosition: product.position }} />
   ) : (
     <span
       aria-hidden="true"
       className={cn('grid flex-none place-items-center rounded-md text-[11px] font-semibold text-muted', className)}
-      style={{ width: size, height: size, background: product.tint, fontSize: Math.max(10, size * 0.28) }}
+      style={{
+        width: size,
+        height: size,
+        background: product.tint,
+        fontSize: Math.max(10, size * 0.28),
+      }}
     >
       {name
         .split(/\s+/)
@@ -227,14 +217,11 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
 
 export function StatusTag({ status }: { status: OrderStatus }) {
   const lang = useLang();
-  return (
-    <span className={cn('inline-flex items-center rounded-md px-2 py-0.5 text-[12.5px] font-medium whitespace-nowrap', STATUS_STYLE[status])}>
-      {tr(orderStatusCopy[status], lang)}
-    </span>
-  );
+  return <span className={cn('inline-flex items-center rounded-md px-2 py-0.5 text-[12.5px] font-medium whitespace-nowrap', STATUS_STYLE[status])}>{tr(orderStatusCopy[status], lang)}</span>;
 }
 
 const WA_TONE: Record<WaStatus, string> = {
+  toCall: 'text-[#B45309]',
   sent: 'text-muted',
   read: 'text-brand',
   noReply: 'text-[#B45309]',
@@ -258,10 +245,7 @@ export function Meter({ value, max, className }: { value: number; max: number | 
   const r = max ? Math.min(1, value / max) : 0.12;
   return (
     <span className={cn('block h-1.5 overflow-hidden rounded-full bg-track', className)}>
-      <span
-        className={cn('block h-full rounded-full', r >= 1 ? 'bg-danger-strong' : r >= 0.8 ? 'bg-[#E59A1A]' : 'bg-brand')}
-        style={{ width: `${Math.max(2, r * 100)}%` }}
-      />
+      <span className={cn('block h-full rounded-full', r >= 1 ? 'bg-danger-strong' : r >= 0.8 ? 'bg-[#E59A1A]' : 'bg-brand')} style={{ width: `${Math.max(2, r * 100)}%` }} />
     </span>
   );
 }
@@ -323,9 +307,7 @@ export function useToast() {
   }, [msg]);
   const node = (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex justify-center md:bottom-8">
-      {msg && (
-        <span className="animate-pop rounded-full bg-ink px-4 py-2 text-[14px] text-white shadow-pop">{msg}</span>
-      )}
+      {msg && <span className="animate-pop rounded-full bg-ink px-4 py-2 text-[14px] text-white shadow-pop">{msg}</span>}
     </div>
   );
   return [setMsg, node] as const;
@@ -334,21 +316,7 @@ export function useToast() {
 // ---------- side sheet ----------
 
 /** A panel that slides in from the end side, for one record (an order, a product, a customer). */
-export function Sheet({
-  open,
-  onClose,
-  title,
-  children,
-  footer,
-  wide,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: ReactNode;
-  children: ReactNode;
-  footer?: ReactNode;
-  wide?: boolean;
-}) {
+export function Sheet({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const lang = useLang();
   const ref = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);

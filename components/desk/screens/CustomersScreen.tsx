@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { useCopy } from '@/lib/use-copy';
 import { customersCopy } from '@/content/desk/more';
-import { CUSTOMERS, subtotalOf, type Customer } from '@/lib/desk/data';
-import { desk, ordersOf, useDesk, type LiveOrder } from '@/lib/desk/store';
+import { subtotalOf, type Customer } from '@/lib/desk/data';
+import { customersOf, desk, ordersOf, useDesk, type LiveOrder } from '@/lib/desk/store';
 import { wilayaName } from '@/lib/desk/wilayas';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { BASE } from '../nav';
@@ -33,20 +33,21 @@ export function CustomersScreen() {
   const all = ordersOf(s);
   const rows: Row[] = useMemo(
     () =>
-      CUSTOMERS.map((cu) => {
-        const orders = all.filter((o) => o.customer === cu.id);
-        return {
-          cu,
-          orders,
-          spent: orders.filter((o) => o.status === 'delivered').reduce((a, o) => a + subtotalOf(o), 0),
-          returned: orders.filter((o) => o.status === 'returned').length,
-          delivered: orders.filter((o) => o.status === 'delivered').length,
-          last: orders[0],
-        };
-      })
+      customersOf(s)
+        .map((cu) => {
+          const orders = all.filter((o) => o.customer === cu.id);
+          return {
+            cu,
+            orders,
+            spent: orders.filter((o) => o.status === 'delivered').reduce((a, o) => a + subtotalOf(o), 0),
+            returned: orders.filter((o) => o.status === 'returned').length,
+            delivered: orders.filter((o) => o.status === 'delivered').length,
+            last: orders[0],
+          };
+        })
         .filter((r) => r.orders.length || s.blocked.includes(r.cu.id))
         .sort((a, b) => (a.last?.daysAgo ?? 99) - (b.last?.daysAgo ?? 99) || (b.last?.time ?? '').localeCompare(a.last?.time ?? '')),
-    [all, s.blocked],
+    [all, s],
   );
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('customer');
@@ -56,7 +57,10 @@ export function CustomersScreen() {
   const blocked = rows.filter((r) => s.blocked.includes(r.cu.id));
   const needle = q.trim().toLowerCase();
   const shown = (tab === 'blocked' ? blocked : rows).filter(
-    (r) => !needle || `${r.cu.name} ${r.cu.phone.replace(/\s/g, '')} ${wilayaName(r.cu.wilaya, 'fr')} ${wilayaName(r.cu.wilaya, 'ar')}`.toLowerCase().includes(needle.replace(/\s/g, '')) || r.cu.name.toLowerCase().includes(needle),
+    (r) =>
+      !needle ||
+      `${r.cu.name} ${r.cu.phone.replace(/\s/g, '')} ${wilayaName(r.cu.wilaya, 'fr')} ${wilayaName(r.cu.wilaya, 'ar')}`.toLowerCase().includes(needle.replace(/\s/g, '')) ||
+      r.cu.name.toLowerCase().includes(needle),
   );
   const row = rows.find((r) => r.cu.id === open);
 
@@ -72,15 +76,13 @@ export function CustomersScreen() {
         onTab={(t) => setTab(t as (typeof TABS)[number])}
       />
       {tab === 'blocked' && <p className="mt-5 max-w-[70ch] text-[14.5px] text-muted">{c.blockedLede}</p>}
-      <label className="mt-5 flex h-10 max-w-[340px] items-center gap-2 rounded-lg border border-edge bg-white px-3">
+      <label className="mt-5 flex h-10 w-full max-w-[340px] items-center gap-2 rounded-lg border border-edge bg-white px-3">
         <IcSearch size={16} className="text-muted" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.searchPh} className="w-full bg-transparent text-[15px] outline-none" />
       </label>
 
       {shown.length === 0 ? (
-        <div className="mt-6">
-          <Empty title={tab === 'blocked' && !needle ? c.noBlocked : c.empty} />
-        </div>
+        <div className="mt-6">{rows.length ? <Empty title={tab === 'blocked' && !needle ? c.noBlocked : c.empty} /> : <Empty title={c.none} text={c.noneP} />}</div>
       ) : (
         <div className="mt-4 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)]">
           <table className="w-full text-[14.5px]">

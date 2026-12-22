@@ -45,10 +45,7 @@ export function OrdersScreen() {
       if (tab !== 'all' && o.status !== tab) return false;
       if (!term) return true;
       const cu = customerById(o.customer);
-      return `${o.id}${cu.name}${cu.phone}${wilayaName(cu.wilaya, 'fr')}${wilayaName(cu.wilaya, 'ar')}${cu.commune}`
-        .toLowerCase()
-        .replace(/\s/g, '')
-        .includes(term);
+      return `${o.id}${cu.name}${cu.phone}${wilayaName(cu.wilaya, 'fr')}${wilayaName(cu.wilaya, 'ar')}${cu.commune}`.toLowerCase().replace(/\s/g, '').includes(term);
     });
   }, [orders, tab, q]);
 
@@ -88,7 +85,7 @@ export function OrdersScreen() {
       />
 
       <div className="-mt-2 flex flex-wrap items-center gap-3">
-        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg bg-white px-3 shadow-[0_0_0_1px_var(--color-line)] focus-within:shadow-[0_0_0_1.5px_var(--color-brand)] sm:max-w-[380px]">
+        <label className="flex h-10 min-w-0 flex-1 items-center max-sm:basis-full gap-2 rounded-lg bg-white px-3 shadow-[0_0_0_1px_var(--color-line)] focus-within:shadow-[0_0_0_1.5px_var(--color-brand)] sm:max-w-[380px]">
           <IcSearch size={16} className="text-muted" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.searchPh} className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none" />
         </label>
@@ -101,7 +98,11 @@ export function OrdersScreen() {
       </div>
 
       {list.length === 0 ? (
-        <Empty title={c.emptyH} text={c.emptyP} />
+        orders.length ? (
+          <Empty title={c.emptyH} text={c.emptyP} />
+        ) : (
+          <Empty title={c.noneYet} text={c.noneYetP} />
+        )
       ) : (
         <div className="-mt-3 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)]">
           {/* wide screens: a table */}
@@ -135,11 +136,11 @@ export function OrdersScreen() {
                     <td className="py-3 pe-3 align-top">
                       <span className="flex items-center gap-1.5">
                         {cu.name}
-                        {(o.duplicateOf || cu.blocked || s.blocked.includes(cu.id)) && (
-                          <IcWarning size={14} className="text-[#B45309]" aria-label={o.duplicateOf ? c.dup : c.blockedMark} />
-                        )}
+                        {(o.duplicateOf || cu.blocked || s.blocked.includes(cu.id)) && <IcWarning size={14} className="text-[#B45309]" aria-label={o.duplicateOf ? c.dup : c.blockedMark} />}
                       </span>
-                      <span className="block text-[12.5px] text-muted">{wilayaName(cu.wilaya, lang)} · {o.delivery === 'home' ? c.home : c.desk}</span>
+                      <span className="block text-[12.5px] text-muted">
+                        {wilayaName(cu.wilaya, lang)} · {o.delivery === 'home' ? c.home : c.desk}
+                      </span>
                     </td>
                     <td className="py-3 pe-3">
                       <span className="flex items-center gap-2.5">
@@ -200,18 +201,39 @@ export function OrdersScreen() {
             </span>
             <span className="mx-1 h-5 w-px bg-night-edge" />
             {only('toConfirm') && (
-              <button type="button" className="flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] hover:bg-night-raised" onClick={() => { sel.forEach((id) => desk.confirm(id)); setSel([]); }}>
+              <button
+                type="button"
+                className="flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] hover:bg-night-raised"
+                onClick={() => {
+                  sel.forEach((id) => desk.confirm(id));
+                  setSel([]);
+                }}
+              >
                 <IcCheck size={15} />
                 {c.bConfirm}
               </button>
             )}
             {only('confirmed') && (
-              <button type="button" className="flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] hover:bg-night-raised" onClick={() => { desk.setStatus(sel, 'ready'); setSel([]); }}>
+              <button
+                type="button"
+                className="flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] hover:bg-night-raised"
+                onClick={() => {
+                  desk.setStatus(sel, 'ready');
+                  setSel([]);
+                }}
+              >
                 {c.bReady}
               </button>
             )}
             {[...statuses].every((st) => st === 'ready' || st === 'confirmed') && (
-              <button type="button" className="flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-[13.5px] hover:bg-brand-hover" onClick={() => { ask(tr(aiCopy.sShip, lang), sel); setSel([]); }}>
+              <button
+                type="button"
+                className="flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-[13.5px] hover:bg-brand-hover"
+                onClick={() => {
+                  ask(tr(aiCopy.sShip, lang), sel);
+                  setSel([]);
+                }}
+              >
                 <IcSparkle size={15} />
                 {c.bShip}
               </button>

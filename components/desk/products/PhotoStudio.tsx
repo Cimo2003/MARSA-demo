@@ -3,12 +3,11 @@
 // after, check the filled-in fields, put it on sale. Uses one AI image.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
-import { PLAN_LIMITS } from '@/content/common';
 import { productsCopy } from '@/content/desk/products';
 import { useCopy } from '@/lib/use-copy';
 import { PHOTO_DRAFT } from '@/lib/desk/data';
 import { shrinkPhoto } from '@/lib/desk/photo';
-import { desk, usageOf, useDesk } from '@/lib/desk/store';
+import { desk, limitsOf, usageOf, useDesk } from '@/lib/desk/store';
 import { IcCamera, IcCheck, IcSparkle } from '../icons-extra';
 import { btn, fill, money, Sheet } from '../ui';
 
@@ -22,7 +21,7 @@ const PHONE_LOOK: CSSProperties = {
 export function PhotoStudio({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded: (id: string) => void }) {
   const { c, lang } = useCopy(productsCopy);
   const s = useDesk();
-  const left = PLAN_LIMITS.Growth.aiImages - usageOf(s).aiImages;
+  const left = limitsOf(s).aiImages - usageOf(s).aiImages;
   const [step, setStep] = useState<Step>('pick');
   const [own, setOwn] = useState<{ raw: string; clean: string } | null>(null);
   const [done, setDone] = useState(0);
@@ -137,7 +136,12 @@ export function PhotoStudio({ open, onClose, onAdded }: { open: boolean; onClose
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
           <div className="relative aspect-square overflow-hidden rounded-xl bg-[#2B241E]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={before} alt="" className="absolute inset-0 size-full object-cover transition-[filter,transform] duration-[1600ms]" style={own ? { filter: done >= 2 ? 'brightness(1.07) contrast(1.08)' : undefined } : done >= 2 ? { filter: 'none', transform: 'none' } : PHONE_LOOK} />
+            <img
+              src={before}
+              alt=""
+              className="absolute inset-0 size-full object-cover transition-[filter,transform] duration-[1600ms]"
+              style={own ? { filter: done >= 2 ? 'brightness(1.07) contrast(1.08)' : undefined } : done >= 2 ? { filter: 'none', transform: 'none' } : PHONE_LOOK}
+            />
             <span className="absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-white/25 to-transparent animate-[scan_1.1s_ease-in-out_infinite]" aria-hidden="true" />
           </div>
           <ol className="flex flex-col gap-3" aria-live="polite">
@@ -165,15 +169,39 @@ export function PhotoStudio({ open, onClose, onAdded }: { open: boolean; onClose
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label={`${c.price} (DZD)`}>
-                <input type="number" inputMode="numeric" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="h-11 w-full rounded-lg border border-edge bg-white px-3 text-[15px] tabular-nums outline-none focus:border-brand" />
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  value={price}
+                  onChange={(e) => setPrice(Number(e.target.value))}
+                  className="h-11 w-full rounded-lg border border-edge bg-white px-3 text-[15px] tabular-nums outline-none focus:border-brand"
+                />
               </Field>
               <Field label={c.startStock}>
-                <input type="number" inputMode="numeric" value={stock} onChange={(e) => setStock(Number(e.target.value))} className="h-11 w-full rounded-lg border border-edge bg-white px-3 text-[15px] tabular-nums outline-none focus:border-brand" />
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  value={stock}
+                  onChange={(e) => setStock(Number(e.target.value))}
+                  className="h-11 w-full rounded-lg border border-edge bg-white px-3 text-[15px] tabular-nums outline-none focus:border-brand"
+                />
               </Field>
             </div>
-            <p className="-mt-2 text-[13px] text-muted">{fill(c.priceHint, { a: money(PHOTO_DRAFT.range[0], lang), b: money(PHOTO_DRAFT.range[1], lang) })}</p>
+            {s.sample && (
+              <p className="-mt-2 text-[13px] text-muted">
+                {fill(c.priceHint, {
+                  a: money(PHOTO_DRAFT.range[0], lang),
+                  b: money(PHOTO_DRAFT.range[1], lang),
+                })}
+              </p>
+            )}
             <Field label={c.description}>
-              <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} className="w-full resize-none rounded-lg border border-edge bg-white px-3 py-2.5 text-[15px] leading-relaxed outline-none focus:border-brand" />
+              <textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                rows={4}
+                className="w-full resize-none rounded-lg border border-edge bg-white px-3 py-2.5 text-[15px] leading-relaxed outline-none focus:border-brand"
+              />
             </Field>
           </div>
         </div>
@@ -208,7 +236,11 @@ function Compare({ before, after, beforeStyle, labels, hint }: { before: string;
         <img src={before} alt="" className="absolute inset-0 size-full object-cover" style={beforeStyle} />
         {beforeStyle && <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,transparent_35%,rgb(20_14_8/0.5))]" aria-hidden="true" />}
       </div>
-      <span className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white transition-[left] duration-700 ease-out group-active:duration-0" style={{ left: `${x}%` }} aria-hidden="true">
+      <span
+        className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white transition-[left] duration-700 ease-out group-active:duration-0"
+        style={{ left: `${x}%` }}
+        aria-hidden="true"
+      >
         <span className="absolute top-1/2 left-1/2 grid size-8 -translate-1/2 place-items-center rounded-full bg-white text-ink shadow-md">
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
             <path d="M5 3.5 1.5 7 5 10.5M9 3.5 12.5 7 9 10.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -217,15 +249,7 @@ function Compare({ before, after, beforeStyle, labels, hint }: { before: string;
       </span>
       <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-md bg-black/55 px-2 py-0.5 text-[12px] text-white">{labels[0]}</span>
       <span className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-md bg-white/90 px-2 py-0.5 text-[12px] text-ink">{labels[1]}</span>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        value={x}
-        onChange={(e) => setX(Number(e.target.value))}
-        aria-label={hint}
-        className="absolute inset-0 size-full cursor-ew-resize opacity-0"
-      />
+      <input type="range" min={0} max={100} value={x} onChange={(e) => setX(Number(e.target.value))} aria-label={hint} className="absolute inset-0 size-full cursor-ew-resize opacity-0" />
     </div>
   );
 }

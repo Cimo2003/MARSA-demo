@@ -7,11 +7,11 @@ import { tr } from '@/lib/i18n';
 import { useCopy } from '@/lib/use-copy';
 import { aiCopy } from '@/content/desk/assistant';
 import { marketingCopy } from '@/content/desk/more';
-import { PIXELS, productById, QTY_OFFERS } from '@/lib/desk/data';
-import { couponsOf, desk, pixelOn, useDesk } from '@/lib/desk/store';
+import { PIXELS, productById } from '@/lib/desk/data';
+import { couponsOf, desk, offersOf, pixelOn, useDesk, visitsOf } from '@/lib/desk/store';
 import { useDeskUi } from '../DeskProvider';
 import { IcCheck, IcPlus, IcSparkle } from '../icons-extra';
-import { btn, fill, money, num, PageHead, Screen, Sheet, Thumb, useTab, useToast } from '../ui';
+import { btn, Empty, fill, money, num, PageHead, Screen, Sheet, Thumb, useTab, useToast } from '../ui';
 
 const TABS = ['coupons', 'offers', 'pixels'] as const;
 
@@ -24,7 +24,6 @@ export function MarketingScreen() {
   const [form, setForm] = useState(false);
   const [code, setCode] = useState('');
   const [off, setOff] = useState('10');
-  const [paused, setPaused] = useState<Record<string, boolean>>({ p10: true });
   const [pixelForm, setPixelForm] = useState<string | null>(null);
 
   return (
@@ -52,7 +51,8 @@ export function MarketingScreen() {
               {c.newCoupon}
             </button>
           </div>
-          <div className="mt-4 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)]">
+          {!couponsOf(s).length && <Empty title={c.noCoupons} />}
+          <div className={cn('mt-4 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)]', !couponsOf(s).length && 'hidden')}>
             <table className="w-full text-[14.5px]">
               <thead>
                 <tr className="border-b border-line text-[13px] text-muted">
@@ -80,10 +80,11 @@ export function MarketingScreen() {
       {tab === 'offers' && (
         <div className="mt-6 max-w-[860px]">
           <p className="text-[14.5px] text-muted">{c.offersLede}</p>
-          <ul className="mt-4 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)]">
-            {QTY_OFFERS.map((o) => {
+          {!offersOf(s).length && <Empty title={c.noOffers} />}
+          <ul className={cn('mt-4 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)]', !offersOf(s).length && 'hidden')}>
+            {offersOf(s).map((o) => {
               const p = productById(o.product);
-              const isOn = !paused[o.product];
+              const isOn = o.status === 'active';
               return (
                 <li key={o.product} className="flex flex-wrap items-center gap-4 border-b border-line px-4 py-3.5 last:border-0">
                   <Thumb product={p} size={44} className="rounded-lg" />
@@ -92,7 +93,7 @@ export function MarketingScreen() {
                     <span className="block text-[13.5px] text-muted">{o.tiers.map(([q, pr]) => fill(c.tier, { q, p: money(pr, lang) })).join(' · ')}</span>
                   </span>
                   <label className="flex cursor-pointer items-center gap-2.5 text-[14px]">
-                    <input type="checkbox" role="switch" checked={isOn} onChange={() => setPaused((x) => ({ ...x, [o.product]: isOn }))} className="peer sr-only" />
+                    <input type="checkbox" role="switch" checked={isOn} onChange={() => desk.setOffer(o.product, !isOn)} className="peer sr-only" />
                     <span className="relative h-5 w-9 rounded-full bg-track transition-colors peer-checked:bg-success peer-focus-visible:outline-2 peer-focus-visible:outline-brand after:absolute after:start-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4 rtl:peer-checked:after:-translate-x-4" />
                     {isOn ? c.active : c.paused}
                   </label>
@@ -114,7 +115,20 @@ export function MarketingScreen() {
                   <div className="flex items-center justify-between gap-3">
                     <span>
                       <span className="block text-[15.5px] font-medium">{p.name}</span>
-                      <span className="block text-[13.5px] text-muted">{on ? fill(c.events, { n: num(p.events || 0, lang) }) : c.notConnected}</span>
+                      <span className="block text-[13.5px] text-muted">
+                        {on
+                          ? fill(c.events, {
+                              n: num(
+                                s.sample
+                                  ? p.events
+                                  : visitsOf(s)
+                                      .slice(-7)
+                                      .reduce((a, b) => a + b, 0),
+                                lang,
+                              ),
+                            })
+                          : c.notConnected}
+                      </span>
                     </span>
                     {on ? (
                       <span className="flex items-center gap-3">
@@ -138,7 +152,13 @@ export function MarketingScreen() {
                         setPixelForm(null);
                       }}
                     >
-                      <input autoFocus dir="ltr" required placeholder={c.pixelId} className="h-10 min-w-0 flex-1 rounded-lg border border-edge px-3 font-mono text-[14px] outline-none focus:border-brand" />
+                      <input
+                        autoFocus
+                        dir="ltr"
+                        required
+                        placeholder={c.pixelId}
+                        className="h-10 min-w-0 flex-1 rounded-lg border border-edge px-3 font-mono text-[14px] outline-none focus:border-brand"
+                      />
                       <button type="submit" className={btn('primary', 'sm')}>
                         {c.connect}
                       </button>
@@ -173,7 +193,20 @@ export function MarketingScreen() {
         <div className="grid grid-cols-[1fr_120px] gap-3">
           <label className="flex flex-col gap-1.5">
             <span className="text-[13.5px] text-slate">{c.code}</span>
-            <input dir="ltr" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16))} placeholder="SUMMER15" className="h-11 rounded-lg border border-edge px-3 font-mono text-[15px] tracking-wide outline-none focus:border-brand" />
+            <input
+              dir="ltr"
+              value={code}
+              onChange={(e) =>
+                setCode(
+                  e.target.value
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9]/g, '')
+                    .slice(0, 16),
+                )
+              }
+              placeholder="SUMMER15"
+              className="h-11 rounded-lg border border-edge px-3 font-mono text-[15px] tracking-wide outline-none focus:border-brand"
+            />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-[13.5px] text-slate">{c.percent}</span>

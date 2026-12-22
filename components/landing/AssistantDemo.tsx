@@ -53,10 +53,10 @@ export function AssistantDemo({ c, chatLang: lang, onChatLang }: AssistantDemoPr
 
         <Reveal>
           <div ref={sceneRef} role="img" aria-label={tr(SCENE.sceneAria, lang)} className={GRID}>
-            <div className="p-[clamp(16px,2.2vw,28px)] md:col-span-7">
+            <div className="min-w-0 p-[clamp(16px,2.2vw,28px)] md:col-span-7">
               <SceneStage scene={scene} lang={lang} />
             </div>
-            <div className="p-[clamp(16px,2.2vw,28px)] md:col-span-5 md:ps-0">
+            <div className="min-w-0 p-[clamp(16px,2.2vw,28px)] md:col-span-5 md:ps-0">
               <SceneChat scene={scene} lang={lang} />
             </div>
           </div>

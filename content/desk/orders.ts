@@ -13,6 +13,7 @@ export const orderStatusCopy = {
 } as const satisfies Dictionary;
 
 export const waCopy = {
+  toCall: ['Call to confirm', 'À appeler', 'اتصل للتأكيد'],
   sent: ['Sent', 'Envoyé', 'أُرسلت'],
   read: ['Read, no reply yet', 'Lu, pas encore de réponse', 'قُرئت، دون رد بعد'],
   noReply: ['No reply, call', 'Pas de réponse, appeler', 'لا رد، اتصل'],
@@ -40,7 +41,7 @@ export const ordersCopy = {
   totalSel: ['{sum} in total', '{sum} au total', 'المجموع {sum}'],
   bConfirm: ['Mark confirmed', 'Marquer confirmées', 'تعليم كمؤكدة'],
   bReady: ['Mark ready', 'Marquer prêtes', 'تعليم كجاهزة'],
-  bShip: ['Send to Yalidine', 'Envoyer à Yalidine', 'إرسال إلى ياليدين'],
+  bShip: ['Send to courier', 'Envoyer au transporteur', 'إرسال إلى شركة التوصيل'],
   bLabels: ['Print labels', 'Imprimer les étiquettes', 'طباعة الملصقات'],
   bCancel: ['Cancel orders', 'Annuler', 'إلغاء الطلبات'],
   bAsk: ['Ask about these', 'Demander à MARSA', 'اسأل عنها'],
@@ -55,9 +56,9 @@ export const ordersCopy = {
   // focus mode
   focusTitle: ['Confirm orders', 'Confirmer les commandes', 'تأكيد الطلبات'],
   focusLede: [
-    'One order at a time, most likely to confirm first. WhatsApp already asked each customer.',
-    'Une commande à la fois, les plus sûres d’abord. WhatsApp a déjà écrit à chaque client.',
-    'طلب واحد في كل مرة، الأرجح تأكيدًا أولًا. واتساب راسل كل زبون مسبقًا.',
+    'One order at a time, most likely to confirm first.',
+    'Une commande à la fois, les plus sûres d’abord.',
+    'طلب واحد في كل مرة، الأرجح تأكيدًا أولًا.',
   ],
   nOfM: ['{n} of {m}', '{n} sur {m}', '{n} من {m}'],
   call: ['Call', 'Appeler', 'اتصال'],
@@ -68,9 +69,9 @@ export const ordersCopy = {
   mid: ['Medium', 'Moyennes', 'متوسط'],
   low: ['Low', 'Faibles', 'منخفض'],
   whyLow: [
-    'Same phone ordered yesterday. Check before you confirm.',
-    'Le même numéro a commandé hier. Vérifiez avant de confirmer.',
-    'نفس الرقم طلب أمس. تحقّق قبل التأكيد.',
+    'Same phone ordered in the last 3 days. Check before you confirm.',
+    'Le même numéro a commandé ces 3 derniers jours. Vérifiez avant de confirmer.',
+    'طلب الرقم نفسه خلال آخر 3 أيام. تحقّق قبل التأكيد.',
   ],
   whyNoReply: [
     'Read the message twice without answering. A call works best around 18:00.',
@@ -90,7 +91,7 @@ export const ordersCopy = {
   doneH: ['All orders are handled', 'Toutes les commandes sont traitées', 'تمت معالجة كل الطلبات'],
   doneP: ['{c} confirmed, {n} to call again, {x} cancelled.', '{c} confirmées, {n} à rappeler, {x} annulées.', '{c} مؤكدة، {n} لإعادة الاتصال، {x} ملغاة.'],
   backToOrders: ['Back to orders', 'Retour aux commandes', 'العودة إلى الطلبات'],
-  sendReady: ['Send ready parcels to Yalidine', 'Envoyer les colis prêts à Yalidine', 'إرسال الطرود الجاهزة إلى ياليدين'],
+  sendReady: ['Send the ready parcels', 'Envoyer les colis prêts', 'إرسال الطرود الجاهزة'],
 
   // order panel
   items: ['Items', 'Articles', 'المنتجات'],
@@ -108,7 +109,7 @@ export const ordersCopy = {
   tlRead: ['Customer read the message', 'Le client a lu le message', 'قرأ الزبون الرسالة'],
   tlConfirmed: ['Customer confirmed', 'Le client a confirmé', 'أكّد الزبون'],
   tlReady: ['Packed and labelled', 'Emballée et étiquetée', 'غُلّف ووُضع الملصق'],
-  tlShipped: ['Handed to Yalidine, {t}', 'Remise à Yalidine, {t}', 'سُلّم إلى ياليدين، {t}'],
+  tlShipped: ['Handed to the courier, {t}', 'Remise au transporteur, {t}', 'سُلّم إلى شركة التوصيل، {t}'],
   tlDelivered: ['Delivered and paid', 'Livrée et payée', 'سُلّم ودُفع'],
   tlReturned: ['Returned to you', 'Retournée', 'أُعيد إليك'],
   tlCancelled: ['Cancelled', 'Annulée', 'أُلغي'],
@@ -118,6 +119,11 @@ export const ordersCopy = {
   draftReply: ['Draft a reply', 'Préparer une réponse', 'صياغة رد'],
   block: ['Block this number', 'Bloquer ce numéro', 'حظر هذا الرقم'],
   unblock: ['Unblock', 'Débloquer', 'إلغاء الحظر'],
+  whyNew: ['The WhatsApp message is sent. No answer yet.', 'Le message WhatsApp est parti. Pas encore de réponse.', 'أُرسلت رسالة واتساب. لا رد بعد.'],
+  whyRead: ['Opened the WhatsApp message.', 'Message WhatsApp ouvert.', 'فتح رسالة واتساب.'],
+  whyCall: ['Your team confirms by phone. Call now, while it is fresh.', 'Votre équipe confirme par téléphone. Appelez tout de suite.', 'فريقك يؤكد بالهاتف. اتصل الآن.'],
+  noneYet: ['No orders yet', 'Pas encore de commandes', 'لا توجد طلبات بعد'],
+  noneYetP: ['Orders from your store show here the moment they are placed.', 'Les commandes de votre boutique s’affichent ici dès qu’elles sont passées.', 'تظهر طلبات متجرك هنا فور تقديمها.'],
   src_store: ['your store', 'votre boutique', 'متجرك'],
   src_landing: ['a landing page', 'une page de vente', 'صفحة بيع'],
   src_tiktok: ['a TikTok ad', 'une pub TikTok', 'إعلان تيك توك'],

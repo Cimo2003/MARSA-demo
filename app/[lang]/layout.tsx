@@ -17,7 +17,7 @@ const kufi = Noto_Kufi_Arabic({ subsets: ['arabic'], display: 'swap', variable: 
 export const metadata: Metadata = {
   title: 'MARSA: sell online to all of Algeria',
   description:
-    'MARSA builds your online store, runs it with an AI assistant, and handles cash on delivery across all 58 wilayas.',
+    'MARSA builds your online store, runs it with an AI assistant, and handles cash on delivery across all 69 wilayas.',
   icons: { icon: '/favicon.svg' },
 };
 

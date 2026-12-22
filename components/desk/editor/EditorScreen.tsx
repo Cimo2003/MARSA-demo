@@ -1,37 +1,30 @@
 'use client';
 // The store builder: sections on the left, the live storefront in the middle, settings
 // on the right, and a prompt bar where MARSA makes the change and you keep or undo it.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { tr, type Lang } from '@/lib/i18n';
 import { useCopy } from '@/lib/use-copy';
 import { editorCopy } from '@/content/desk/editor';
 import { STORE_LOOKS } from '@/components/landing/data/store-demo';
 import { SmartLink } from '@/components/ui/SmartLink';
-import { applyEdit, DEFAULT_SITE, detectEdit, LIBRARY, newSectionId, type EditIntent, type PageId, type Section, type SectionType, type Site } from '@/lib/desk/site';
-import { desk, productsOf, useDesk } from '@/lib/desk/store';
+import { deskStore, useDemo } from '@/lib/demo-store';
+import { aiCopy } from '@/content/desk/assistant';
+import { productIn } from '@/lib/desk/intent';
+import { applyEdit, detectEdit, headlineIn, LIBRARY, newSectionId, type EditIntent, type PageId, type Section, type SectionType, type Site } from '@/lib/desk/site';
+import { productById } from '@/lib/desk/data';
+import { desk, landingPagesOf, limitsOf, productsOf, sectionsOf, siteOf, usageOf, useDesk } from '@/lib/desk/store';
 import { BASE } from '../nav';
-import {
-  IcArrowDown,
-  IcArrowUp,
-  IcChevronBack,
-  IcDesktop,
-  IcEye,
-  IcEyeOff,
-  IcMobile,
-  IcPlus,
-  IcRedo,
-  IcSend,
-  IcSparkle,
-  IcTablet,
-  IcTrash,
-  IcUndo,
-} from '../icons-extra';
-import { btn, useToast } from '../ui';
+import { IcArrowDown, IcArrowUp, IcChevronBack, IcDesktop, IcEye, IcEyeOff, IcMobile, IcPlus, IcRedo, IcSend, IcSparkle, IcTablet, IcTrash, IcUndo } from '../icons-extra';
+import { btn, fill, useHydrated, useToast } from '../ui';
 import { StoreCanvas } from './StoreCanvas';
 
 type Device = 'desktop' | 'tablet' | 'mobile';
-const WIDTH: Record<Device, string> = { desktop: 'min(1120px, 100%)', tablet: '780px', mobile: '390px' };
+const WIDTH: Record<Device, string> = {
+  desktop: 'min(1120px, 100%)',
+  tablet: '780px',
+  mobile: '390px',
+};
 type TextKey = keyof Section['text'];
 const FIELDS: Record<SectionType, { text: TextKey[]; product?: boolean }> = {
   announce: { text: ['title'] },
@@ -42,21 +35,41 @@ const FIELDS: Record<SectionType, { text: TextKey[]; product?: boolean }> = {
   faq: { text: ['title'] },
   reviews: { text: ['title'] },
   whatsapp: { text: ['title'] },
+  reasons: { text: ['r1', 'r2', 'r3'] },
   buy: { text: ['button'], product: true },
   details: { text: [], product: true },
   related: { text: ['title'] },
 };
 
-type Ai = { state: 'idle' | 'busy' | 'done' | 'none' | 'nopage'; intent?: EditIntent };
+type Ai = {
+  state: 'idle' | 'busy' | 'done' | 'none' | 'nopage' | 'noreviews' | 'capped';
+  intent?: EditIntent;
+  product?: string;
+};
 
+/** The editor starts from the saved draft, so it waits for the browser's data. A new store gets a new editor. */
 export function EditorScreen() {
-  const { c, lang } = useCopy(editorCopy);
+  const ready = useHydrated();
+  const { slug } = deskStore(useDemo());
+  return ready ? <Editor key={slug} /> : <div className="h-dvh bg-canvas" />;
+}
+
+/** ?page=lp1 opens that page. */
+const pageFromUrl = () => new URLSearchParams(window.location.search).get('page');
+
+function Editor() {
+  const { c, lang, demo } = useCopy(editorCopy);
   const s = useDesk();
+  const store = deskStore(demo);
+  const landings = landingPagesOf(s);
   const products = productsOf(s);
-  const [site, setSite] = useState<Site>(DEFAULT_SITE);
+  const [site, setSite] = useState<Site>(() => siteOf(s));
   const [past, setPast] = useState<Site[]>([]);
   const [future, setFuture] = useState<Site[]>([]);
-  const [page, setPage] = useState<PageId>('home');
+  const [page, setPage] = useState<PageId>(() => {
+    const id = pageFromUrl();
+    return id === 'product' || landings.some((p) => p.id === id) ? id! : 'home';
+  });
   const [device, setDevice] = useState<Device>('desktop');
   const [plang, setPlang] = useState<Lang>(lang);
   const [selected, setSelected] = useState<string | null>(null);
@@ -68,14 +81,6 @@ export function EditorScreen() {
   const [q, setQ] = useState('');
   const [focused, setFocused] = useState(false);
   const [toast, toastNode] = useToast();
-  const loaded = useRef(false);
-
-  // Start from the saved draft once the browser state is available.
-  useEffect(() => {
-    if (loaded.current) return;
-    loaded.current = true;
-    if (s.site) setSite(s.site);
-  }, [s.site]);
 
   const commit = useCallback(
     (next: Site) => {
@@ -114,7 +119,8 @@ export function EditorScreen() {
     return () => document.removeEventListener('keydown', onKey);
   }, [undo, redo]);
 
-  const sections = site.pages[page];
+  const sections = sectionsOf(s, site, page);
+  const landing = page !== 'home' && page !== 'product';
   const sel = sections.find((x) => x.id === selected);
   const setSections = (list: Section[]) => commit({ ...site, pages: { ...site.pages, [page]: list } });
   const patch = (id: string, p: Partial<Section>) => setSections(sections.map((x) => (x.id === id ? { ...x, ...p } : x)));
@@ -141,23 +147,45 @@ export function EditorScreen() {
 
   const askAi = (text: string) => {
     if (!text.trim() || ai.state === 'busy') return;
+    if (usageOf(s).assistant >= limitsOf(s).assistant) return setAi({ state: 'capped' });
     setAi({ state: 'busy' });
     desk.spendTurn();
     setTimeout(() => {
-      const intent = detectEdit(text);
+      const headline = headlineIn(text);
+      const banner = headline ? sections.find((x) => x.type === 'hero') : undefined;
+      if (headline) {
+        if (!banner) return setAi({ state: 'nopage' });
+        const title = { ...(banner.text.title ?? { en: headline, fr: headline, ar: headline }), [plang]: headline };
+        commit({ ...site, pages: { ...site.pages, [page]: sections.map((x) => (x.id === banner.id ? { ...x, hidden: false, text: { ...x.text, title } } : x)) } });
+        setQ('');
+        setFlash([banner.id]);
+        select(banner.id);
+        setAi({ state: 'done', intent: 'headline' });
+        setTimeout(() => setFlash([]), 1700);
+        return;
+      }
+      const named = productIn(text, products);
+      let intent = detectEdit(text);
+      // The caftan banner is written for the sample store; any other product gets its own.
+      if (intent === 'none' && named) intent = 'heroAny';
+      if (intent === 'hero' && !(s.sample && (!named || named.id === 'p2'))) intent = 'heroAny';
       if (intent === 'none') return setAi({ state: 'none' });
-      const res = applyEdit(site, page, intent);
+      if (intent === 'reviews' && !s.sample) return setAi({ state: 'noreviews' });
+      const product = named ?? products.find((p) => p.image) ?? products[0];
+      const res = applyEdit(site, page, sections, intent, product);
       if (!res) return setAi({ state: 'nopage' });
       commit(res.site);
       setQ('');
       setFlash(res.touched);
       if (res.touched[0]) select(res.touched[0]);
       else setTab('theme');
-      setAi({ state: 'done', intent });
+      setAi({ state: 'done', intent, product: product?.id });
       setTimeout(() => setFlash([]), 1700);
     }, 900);
   };
 
+  const first = products.find((p) => p.image) ?? products[0];
+  const tips = [s.sample ? c.ai1 : first ? fill(c.ai1p, { p: first.name[lang] }) : null, c.ai2, c.ai3].filter((x): x is string => !!x);
   const langName = { en: c.lEn, fr: c.lFr, ar: c.lAr }[plang];
   const name = (t: SectionType) => tr(editorCopy[`s_${t}` as keyof typeof editorCopy], lang);
 
@@ -169,7 +197,11 @@ export function EditorScreen() {
         {sections.map((x, i) => (
           <li key={x.id}>
             <div className={cn('group flex items-center gap-1 rounded-lg pe-1', selected === x.id ? 'bg-brand-wash' : 'hover:bg-mist')}>
-              <button type="button" onClick={() => (select(x.id), setSheet(null))} className={cn('min-w-0 flex-1 truncate px-2 py-2 text-start text-[14.5px]', x.hidden && 'text-muted line-through decoration-muted/50')}>
+              <button
+                type="button"
+                onClick={() => (select(x.id), setSheet(null))}
+                className={cn('min-w-0 flex-1 truncate px-2 py-2 text-start text-[14.5px]', x.hidden && 'text-muted line-through decoration-muted/50')}
+              >
                 {name(x.type)}
               </button>
               <span className={cn('items-center', selected === x.id ? 'flex' : 'hidden group-focus-within:flex group-hover:flex')}>
@@ -188,13 +220,18 @@ export function EditorScreen() {
         ))}
       </ul>
       <p className="px-2 py-2 text-[14px] text-muted">{c.footer}</p>
-      <button type="button" onClick={() => setLibrary((v) => !v)} aria-expanded={library} className="mt-1 flex items-center gap-2 rounded-lg px-2 py-2 text-[14.5px] font-medium text-brand hover:bg-brand-wash">
+      <button
+        type="button"
+        onClick={() => setLibrary((v) => !v)}
+        aria-expanded={library}
+        className="mt-1 flex items-center gap-2 rounded-lg px-2 py-2 text-[14.5px] font-medium text-brand hover:bg-brand-wash"
+      >
         <IcPlus size={16} />
         {c.addSection}
       </button>
       {library && (
         <ul className="ms-2 flex flex-col border-s border-line ps-2 animate-[fade-in_.15s_ease-out_both]">
-          {LIBRARY.map((tpl) => (
+          {LIBRARY.filter((tpl) => s.sample || tpl.type !== 'reviews').map((tpl) => (
             <li key={tpl.type}>
               <button type="button" onClick={() => (add(tpl), setSheet(null))} className="w-full rounded-md px-2 py-1.5 text-start text-[14px] text-slate hover:bg-mist hover:text-ink">
                 {name(tpl.type)}
@@ -210,7 +247,14 @@ export function EditorScreen() {
     <div className="flex flex-col">
       <div className="flex gap-5 border-b border-line px-4" role="tablist">
         {(['section', 'theme'] as const).map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn('-mb-px border-b-2 py-3 text-[14.5px]', tab === t ? 'border-ink font-medium' : 'border-transparent text-muted hover:text-ink')}>
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => setTab(t)}
+            className={cn('-mb-px border-b-2 py-3 text-[14.5px]', tab === t ? 'border-ink font-medium' : 'border-transparent text-muted hover:text-ink')}
+          >
             {t === 'section' ? c.tSection : c.tTheme}
           </button>
         ))}
@@ -222,20 +266,52 @@ export function EditorScreen() {
             {FIELDS[sel.type].text.length > 0 && <p className="text-[13px] text-muted">{c.editingIn.replace('{l}', langName)}</p>}
             {FIELDS[sel.type].text.map((k) => (
               <label key={k} className="flex flex-col gap-1.5">
-                <span className="text-[13.5px] text-slate">{{ kicker: c.fKicker, title: c.fTitle, body: c.fBody, button: c.fButton }[k]}</span>
+                <span className="text-[13.5px] text-slate">
+                  {
+                    {
+                      kicker: c.fKicker,
+                      title: c.fTitle,
+                      body: c.fBody,
+                      button: c.fButton,
+                      r1: c.fR1,
+                      r2: c.fR2,
+                      r3: c.fR3,
+                    }[k]
+                  }
+                </span>
                 {k === 'title' && sel.type !== 'announce' ? (
                   <textarea
                     rows={2}
                     dir={plang === 'ar' ? 'rtl' : 'ltr'}
-                    value={sel.text[k]?.[plang] ?? ''}
-                    onChange={(e) => patch(sel.id, { text: { ...sel.text, [k]: { ...(sel.text[k] ?? { en: '', fr: '', ar: '' }), [plang]: e.target.value } } })}
+                    value={(sel.text[k]?.[plang] ?? '').replaceAll('{store}', store.name)}
+                    onChange={(e) =>
+                      patch(sel.id, {
+                        text: {
+                          ...sel.text,
+                          [k]: {
+                            ...(sel.text[k] ?? { en: '', fr: '', ar: '' }),
+                            [plang]: e.target.value,
+                          },
+                        },
+                      })
+                    }
                     className="resize-none rounded-lg border border-edge px-3 py-2 text-[14.5px] outline-none focus:border-brand"
                   />
                 ) : (
                   <input
                     dir={plang === 'ar' ? 'rtl' : 'ltr'}
-                    value={sel.text[k]?.[plang] ?? ''}
-                    onChange={(e) => patch(sel.id, { text: { ...sel.text, [k]: { ...(sel.text[k] ?? { en: '', fr: '', ar: '' }), [plang]: e.target.value } } })}
+                    value={(sel.text[k]?.[plang] ?? '').replaceAll('{store}', store.name)}
+                    onChange={(e) =>
+                      patch(sel.id, {
+                        text: {
+                          ...sel.text,
+                          [k]: {
+                            ...(sel.text[k] ?? { en: '', fr: '', ar: '' }),
+                            [plang]: e.target.value,
+                          },
+                        },
+                      })
+                    }
                     className="h-10 rounded-lg border border-edge px-3 text-[14.5px] outline-none focus:border-brand"
                   />
                 )}
@@ -244,9 +320,14 @@ export function EditorScreen() {
             {FIELDS[sel.type].product && (
               <label className="flex flex-col gap-1.5">
                 <span className="text-[13.5px] text-slate">{c.fProduct}</span>
-                <select value={sel.product} onChange={(e) => patch(sel.id, { product: e.target.value })} className="h-10 rounded-lg border border-edge bg-white px-2.5 text-[14.5px] outline-none focus:border-brand">
+                <select
+                  value={sel.product ?? ''}
+                  onChange={(e) => patch(sel.id, { product: e.target.value, image: undefined })}
+                  className="h-10 rounded-lg border border-edge bg-white px-2.5 text-[14.5px] outline-none focus:border-brand"
+                >
+                  {!sel.product && <option value="" />}
                   {products
-                    .filter((p) => p.image)
+                    .filter((p) => p.status === 'active')
                     .map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name[lang]}
@@ -287,7 +368,10 @@ export function EditorScreen() {
                   type="button"
                   aria-pressed={site.theme === i}
                   onClick={() => commit({ ...site, theme: i })}
-                  className={cn('rounded-xl p-1.5 text-start', site.theme === i ? 'shadow-[0_0_0_2px_var(--color-ink)]' : 'shadow-[0_0_0_1px_var(--color-line)] hover:shadow-[0_0_0_1px_var(--color-edge)]')}
+                  className={cn(
+                    'rounded-xl p-1.5 text-start',
+                    site.theme === i ? 'shadow-[0_0_0_2px_var(--color-ink)]' : 'shadow-[0_0_0_1px_var(--color-line)] hover:shadow-[0_0_0_1px_var(--color-edge)]',
+                  )}
                 >
                   <span className="block overflow-hidden rounded-lg" style={{ background: l.bg }}>
                     <span className="block h-2" style={{ background: l.announce }} />
@@ -336,10 +420,21 @@ export function EditorScreen() {
             setSelected(null);
           }}
           aria-label={c.sections}
-          className="h-9 max-w-[150px] rounded-lg border border-line bg-white px-2 text-[14.5px] font-medium outline-none hover:border-edge"
+          className="h-9 w-auto min-w-0 max-w-[150px] shrink max-sm:max-w-[118px] rounded-lg border border-line bg-white px-2 text-[14.5px] font-medium outline-none hover:border-edge"
         >
-          <option value="home">{c.pHome}</option>
-          <option value="product">{c.pProduct}</option>
+          <optgroup label={c.gPages}>
+            <option value="home">{c.pHome}</option>
+            <option value="product">{c.pProduct}</option>
+          </optgroup>
+          {landings.length > 0 && (
+            <optgroup label={c.gLanding}>
+              {landings.map((lp) => (
+                <option key={lp.id} value={lp.id}>
+                  {lp.title ? lp.title[lang] : productById(lp.product).name[lang]}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
         <div className="mx-auto flex items-center gap-2">
           <Seg className="max-md:hidden">
@@ -350,14 +445,27 @@ export function EditorScreen() {
                 ['mobile', IcMobile, c.mobile],
               ] as const
             ).map(([d, I, label]) => (
-              <button key={d} type="button" aria-label={label} aria-pressed={device === d} onClick={() => setDevice(d)} className={cn('grid size-8 place-items-center rounded-md', device === d ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink')}>
+              <button
+                key={d}
+                type="button"
+                aria-label={label}
+                aria-pressed={device === d}
+                onClick={() => setDevice(d)}
+                className={cn('grid size-8 place-items-center rounded-md', device === d ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink')}
+              >
                 <I size={16} />
               </button>
             ))}
           </Seg>
           <Seg label={c.previewLang}>
             {(['en', 'ar', 'fr'] as const).map((l) => (
-              <button key={l} type="button" aria-pressed={plang === l} onClick={() => setPlang(l)} className={cn('h-8 min-w-8 rounded-md px-1.5 text-[13px]', plang === l ? 'bg-white font-medium text-ink shadow-sm' : 'text-muted hover:text-ink')}>
+              <button
+                key={l}
+                type="button"
+                aria-pressed={plang === l}
+                onClick={() => setPlang(l)}
+                className={cn('h-8 min-w-8 rounded-md px-1.5 text-[13px]', plang === l ? 'bg-white font-medium text-ink shadow-sm' : 'text-muted hover:text-ink')}
+              >
                 {l === 'ar' ? 'ع' : l.toUpperCase()}
               </button>
             ))}
@@ -372,10 +480,10 @@ export function EditorScreen() {
               <IcRedo size={17} />
             </Icon>
           </span>
-          <span className="mx-2 hidden text-[13px] text-muted xl:block">{s.siteDraft ? c.saved : c.live}</span>
+          <span className="mx-2 hidden text-[13px] text-muted xl:block">{s.siteDraft || (!s.sample && !s.live) ? c.saved : c.live}</span>
           <button
             type="button"
-            disabled={!s.siteDraft}
+            disabled={!s.siteDraft && (s.sample || !!s.live)}
             onClick={() => {
               desk.publishStore(site);
               toast(c.published);
@@ -393,7 +501,17 @@ export function EditorScreen() {
         <main className="relative min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto px-3 pt-5 pb-40 transition-[width] duration-300" style={{ width: WIDTH[device], maxWidth: '100%' }}>
             <div className={cn('overflow-hidden bg-white shadow-[0_0_0_1px_var(--color-line),0_20px_50px_-30px_rgb(11_21_51/0.35)]', device === 'mobile' ? 'rounded-[28px]' : 'rounded-xl')}>
-              <StoreCanvas site={site} page={page} lang={plang} products={products} selected={selected} flash={flash} onSelect={(id) => select(id)} />
+              <StoreCanvas
+                site={site}
+                sections={sections}
+                kind={landing ? 'landing' : page === 'product' ? 'product' : 'home'}
+                storeName={store.name}
+                lang={plang}
+                products={products}
+                selected={selected}
+                flash={flash}
+                onSelect={(id) => select(id)}
+              />
             </div>
           </div>
 
@@ -404,7 +522,15 @@ export function EditorScreen() {
                 <div className="mb-2 rounded-xl bg-white p-3 text-[14px] shadow-[0_0_0_1px_var(--color-line),0_12px_30px_-18px_rgb(11_21_51/0.4)] animate-[fade-in_.15s_ease-out_both]">
                   <p className="flex gap-2">
                     <IcSparkle size={15} className="mt-0.5 flex-none text-brand" />
-                    {ai.state === 'done' ? tr(editorCopy[`aiDone_${ai.intent}` as keyof typeof editorCopy], lang) : ai.state === 'nopage' ? c.aiNoPage : c.aiNone}
+                    {ai.state === 'done'
+                      ? fill(tr(editorCopy[`aiDone_${ai.intent}` as keyof typeof editorCopy], lang), { p: productById(ai.product ?? '').name[lang] })
+                      : ai.state === 'nopage'
+                        ? c.aiNoPage
+                        : ai.state === 'noreviews'
+                          ? c.aiNoReviews
+                          : ai.state === 'capped'
+                            ? fill(tr(aiCopy.rCapped, lang), { n: limitsOf(s).assistant })
+                            : c.aiNone}
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-2 ps-6">
                     {ai.state === 'done' ? (
@@ -425,8 +551,13 @@ export function EditorScreen() {
                         </button>
                       </>
                     ) : (
-                      ([c.ai1, c.ai2, c.ai3] as const).map((x) => (
-                        <button key={x} type="button" onClick={() => askAi(x)} className="rounded-full px-3 py-1.5 text-[13px] shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_var(--color-edge)]">
+                      tips.map((x) => (
+                        <button
+                          key={x}
+                          type="button"
+                          onClick={() => askAi(x)}
+                          className="rounded-full px-3 py-1.5 text-[13px] shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_var(--color-edge)]"
+                        >
                           {x}
                         </button>
                       ))
@@ -436,8 +567,14 @@ export function EditorScreen() {
               )}
               {ai.state === 'idle' && !q && focused && (
                 <div className="mb-2 flex flex-wrap justify-center gap-1.5 max-sm:hidden">
-                  {([c.ai1, c.ai2, c.ai3] as const).map((x) => (
-                    <button key={x} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => askAi(x)} className="rounded-full bg-white/90 px-3 py-1.5 text-[13px] text-slate shadow-[0_0_0_1px_var(--color-line)] backdrop-blur hover:text-ink">
+                  {tips.map((x) => (
+                    <button
+                      key={x}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => askAi(x)}
+                      className="rounded-full bg-white/90 px-3 py-1.5 text-[13px] text-slate shadow-[0_0_0_1px_var(--color-line)] backdrop-blur hover:text-ink"
+                    >
                       {x}
                     </button>
                   ))}
@@ -462,7 +599,12 @@ export function EditorScreen() {
                   aria-label={c.aiPh}
                   className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-white/55"
                 />
-                <button type="submit" aria-label={c.send} disabled={!q.trim() || ai.state === 'busy'} className="grid size-9 flex-none place-items-center rounded-xl bg-white text-ink disabled:opacity-40">
+                <button
+                  type="submit"
+                  aria-label={c.send}
+                  disabled={!q.trim() || ai.state === 'busy'}
+                  className="grid size-9 flex-none place-items-center rounded-xl bg-white text-ink disabled:opacity-40"
+                >
                   <IcSend size={16} className="rtl:-scale-x-100" />
                 </button>
               </form>
@@ -476,7 +618,13 @@ export function EditorScreen() {
       {/* phones and tablets: panels open as sheets from a bottom bar */}
       <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         {(['sections', 'edit'] as const).map((k) => (
-          <button key={k} type="button" aria-expanded={sheet === k} onClick={() => setSheet((v) => (v === k ? null : k))} className={cn('h-14 flex-1 text-[14.5px]', sheet === k ? 'font-semibold text-ink' : 'text-slate')}>
+          <button
+            key={k}
+            type="button"
+            aria-expanded={sheet === k}
+            onClick={() => setSheet((v) => (v === k ? null : k))}
+            className={cn('h-14 flex-1 text-[14.5px]', sheet === k ? 'font-semibold text-ink' : 'text-slate')}
+          >
             {k === 'sections' ? c.sections : sel ? name(sel.type) : c.tTheme}
           </button>
         ))}
@@ -484,7 +632,10 @@ export function EditorScreen() {
       {sheet && (
         <div className="fixed inset-0 z-30 lg:hidden" onClick={() => setSheet(null)}>
           <div className="absolute inset-0 bg-ink/25" />
-          <div className="absolute inset-x-0 bottom-14 max-h-[65dvh] overflow-y-auto rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] animate-[fade-in_.15s_ease-out_both]" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="absolute inset-x-0 bottom-14 max-h-[65dvh] overflow-y-auto rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] animate-[fade-in_.15s_ease-out_both]"
+            onClick={(e) => e.stopPropagation()}
+          >
             {sheet === 'sections' ? sectionsPanel : editPanel}
           </div>
         </div>
@@ -504,7 +655,14 @@ function Seg({ children, label, className }: { children: React.ReactNode; label?
 
 function Icon({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="grid size-8 place-items-center rounded-md text-slate hover:bg-mist hover:text-ink disabled:pointer-events-none disabled:opacity-35">
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={disabled}
+      className="grid size-8 place-items-center rounded-md text-slate hover:bg-mist hover:text-ink disabled:pointer-events-none disabled:opacity-35"
+    >
       {children}
     </button>
   );

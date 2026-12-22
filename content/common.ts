@@ -34,12 +34,13 @@ export const PLAN_PRICES = { Starter: 1500, Growth: 3500, Pro: 6000 } as const;
 export const PLAN_IDS = ['Starter', 'Growth', 'Pro'] as const;
 
 /**
- * What each plan includes every month (agreed 2026-12-21). `null` means unlimited.
+ * What each plan includes every month (updated 2026-12-22). `null` means unlimited.
+ * Orders and couriers are unlimited on every plan.
  * Extra WhatsApp confirmations: packs of 500 for 750 DZD, paid with the plan.
  */
 export const PLAN_LIMITS = {
-  Starter: { orders: 300, team: 2, landingPages: 5, assistant: 300, aiImages: 8, whatsapp: 100 },
-  Growth: { orders: 1500, team: 5, landingPages: 30, assistant: 600, aiImages: 22, whatsapp: 500 },
-  Pro: { orders: null, team: 10, landingPages: null, assistant: 1000, aiImages: 40, whatsapp: 1000 },
+  Starter: { orders: null, team: 2, landingPages: 5, domains: 1, assistant: 300, aiImages: 8, whatsapp: 100 },
+  Growth: { orders: null, team: 5, landingPages: 30, domains: 2, assistant: 600, aiImages: 22, whatsapp: 500 },
+  Pro: { orders: null, team: 10, landingPages: null, domains: 5, assistant: 1000, aiImages: 40, whatsapp: 1000 },
 } as const satisfies Record<(typeof PLAN_IDS)[number], Record<string, number | null>>;
 export const WHATSAPP_PACK = { size: 500, price: 750 } as const;

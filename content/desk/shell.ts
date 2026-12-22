@@ -57,6 +57,7 @@ export const shellCopy = {
 
   // notifications
   notifications: ['Notifications', 'Notifications', 'الإشعارات'],
+  noNotif: ['Nothing new', 'Rien de nouveau', 'لا جديد'],
   markRead: ['Mark all as read', 'Tout marquer comme lu', 'تعليم الكل كمقروء'],
   n1: ['Asma Ziani confirmed her order on WhatsApp', 'Asma Ziani a confirmé sa commande sur WhatsApp', 'أكّدت أسماء زياني طلبها على واتساب'],
   n2: ['New order from Bab Ezzouar, 2,200 DZD', 'Nouvelle commande de Bab Ezzouar, 2 200 DA', 'طلب جديد من باب الزوار، 2200 دج'],
@@ -90,6 +91,7 @@ export const shellCopy = {
   minAgo: ['{n} min ago', 'Il y a {n} min', 'منذ {n} د'],
   hAgo: ['{n} h ago', 'Il y a {n} h', 'منذ {n} س'],
   you: ['You', 'Vous', 'أنت'],
+  customer: ['Customer', 'Client', 'الزبون'],
   marsa: ['MARSA', 'MARSA', 'مرسى'],
   save: ['Save', 'Enregistrer', 'حفظ'],
   cancel: ['Cancel', 'Annuler', 'إلغاء'],
@@ -108,7 +110,6 @@ export const approvalCopy = {
   waiting: ['Waiting for you', 'En attente', 'بانتظارك'],
   approve: ['Approve', 'Approuver', 'موافقة'],
   reject: ['Reject', 'Refuser', 'رفض'],
-  edit: ['Edit', 'Modifier', 'تعديل'],
   undo: ['Undo', 'Annuler', 'تراجع'],
   done: ['Done', 'Fait', 'تم'],
   rejected: ['Rejected. Nothing changed.', 'Refusé. Rien n’a changé.', 'مرفوض. لم يتغير شيء.'],
@@ -117,19 +118,19 @@ export const approvalCopy = {
   costPage: ['Uses 1 landing page ({n} left)', 'Utilise 1 page de vente (reste {n})', 'يستخدم صفحة بيع واحدة (بقي {n})'],
   costWa: ['Uses 1 WhatsApp message ({n} left)', 'Utilise 1 message WhatsApp (reste {n})', 'يستخدم رسالة واتساب واحدة (بقي {n})'],
 
-  shipT: ['Send {n} parcels to Yalidine', 'Envoyer {n} colis à Yalidine', 'إرسال {n} طرود إلى ياليدين'],
+  shipT: ['Send {n} parcels to {co}', 'Envoyer {n} colis à {co}', 'إرسال {n} طرود إلى {co}'],
   shipP: [
-    'Confirmed and packed. Yalidine picks them up tomorrow morning and each customer gets the tracking number on WhatsApp.',
-    'Confirmés et emballés. Yalidine les récupère demain matin et chaque client reçoit son numéro de suivi sur WhatsApp.',
-    'مؤكدة ومغلّفة. تستلمها ياليدين صباح الغد ويصل رقم التتبع لكل زبون على واتساب.',
+    'Confirmed and packed. {co} picks them up tomorrow morning and each customer gets the tracking number on WhatsApp.',
+    'Confirmés et emballés. {co} les récupère demain matin et chaque client reçoit son numéro de suivi sur WhatsApp.',
+    'مؤكدة ومغلّفة. تستلمها {co} صباح الغد ويصل رقم التتبع لكل زبون على واتساب.',
   ],
-  shipDone: ['{n} parcels sent to Yalidine', '{n} colis envoyés à Yalidine', 'أُرسلت {n} طرود إلى ياليدين'],
+  shipDone: ['{n} parcels sent to {co}', '{n} colis envoyés à {co}', 'أُرسلت {n} طرود إلى {co}'],
 
   pageT: ['Landing page for “{p}”', 'Page de vente pour « {p} »', 'صفحة بيع لـ «{p}»'],
   pageP: [
-    'Headline, photos, 3 reasons to buy, delivery to 58 wilayas and the order form with quantity offers. Written in English, Arabic and French.',
-    'Titre, photos, 3 raisons d’acheter, livraison dans les 58 wilayas et formulaire de commande avec offres par quantité. En anglais, arabe et français.',
-    'عنوان وصور و3 أسباب للشراء والتوصيل إلى 58 ولاية واستمارة الطلب مع عروض الكمية. بالعربية والفرنسية والإنجليزية.',
+    'Headline, photos, 3 reasons to buy, delivery to 69 wilayas and the order form with quantity offers. Written in English, Arabic and French.',
+    'Titre, photos, 3 raisons d’acheter, livraison dans les 69 wilayas et formulaire de commande avec offres par quantité. En anglais, arabe et français.',
+    'عنوان وصور و3 أسباب للشراء والتوصيل إلى 69 ولاية واستمارة الطلب مع عروض الكمية. بالعربية والفرنسية والإنجليزية.',
   ],
   pageDone: ['Landing page is live', 'La page de vente est en ligne', 'صفحة البيع منشورة'],
   pageHead: ['The leather tote that goes everywhere with you', 'Le cabas en cuir qui vous suit partout', 'حقيبة الكتف الجلدية التي ترافقك أينما ذهبت'],
@@ -142,11 +143,25 @@ export const approvalCopy = {
   ],
   couponDone: ['Coupon KARAKOU15 is active', 'Le code KARAKOU15 est actif', 'الكوبون KARAKOU15 مفعّل'],
 
+  couponNewT: ['Coupon {x}: {n}% off the whole store', 'Code {x} : {n} % sur toute la boutique', 'كوبون {x}: خصم {n}% على كل المتجر'],
+  couponNewP: ['Customers type it when they order. You can stop it in Marketing.', 'Les clients le saisissent à la commande. Vous pouvez l’arrêter dans Marketing.', 'يكتبه الزبائن عند الطلب. يمكنك إيقافه من التسويق.'],
+  couponNewDone: ['Coupon {x} is active', 'Le code {x} est actif', 'الكوبون {x} مفعّل'],
+
+  priceT: ['New price for “{p}”', 'Nouveau prix pour « {p} »', 'سعر جديد لـ «{p}»'],
+  priceP: ['{m} profit on each sale.', '{m} de bénéfice par vente.', 'ربح {m} في كل عملية بيع.'],
+  priceLoss: ['Below what it costs you: {m} lost on each sale.', 'Sous votre coût d’achat : {m} de perte par vente.', 'أقل من تكلفتك: خسارة {m} في كل عملية بيع.'],
+  priceDone: ['The new price is in your store', 'Le nouveau prix est dans la boutique', 'السعر الجديد في متجرك'],
+
+  storeT: ['Your store: {t}', 'Votre boutique : {t}', 'متجرك: {t}'],
+  storeDone: ['Ready to check and publish', 'Prête à vérifier et publier', 'جاهز للمراجعة والنشر'],
+  storeOpen: ['Open it in the builder', 'Ouvrir dans l’éditeur', 'فتحه في المحرّر'],
+  pageOpen: ['Edit the page', 'Modifier la page', 'تعديل الصفحة'],
+
   replyT: ['Reply to {name} on WhatsApp', 'Répondre à {name} sur WhatsApp', 'الرد على {name} في واتساب'],
   replyMsg: [
-    'Hello! We noticed you ordered yesterday as well. Is this a second order, or should we keep only one? Thank you, Atelier Lina',
-    'Bonjour ! Vous avez aussi commandé hier. S’agit-il d’une deuxième commande, ou faut-il n’en garder qu’une ? Merci, Atelier Lina',
-    'مرحبًا! لاحظنا أنك طلبتِ أمس أيضًا. هل هذا طلب ثانٍ أم نحتفظ بطلب واحد فقط؟ شكرًا، أتولييه لينا',
+    'Hello! We noticed you already placed an order this week. Is this a second order, or should we keep only one? Thank you, Atelier Lina',
+    'Bonjour ! Vous avez déjà passé une commande cette semaine. S’agit-il d’une deuxième commande, ou faut-il n’en garder qu’une ? Merci, Atelier Lina',
+    'مرحبًا! لاحظنا أن لديك طلبًا آخر هذا الأسبوع. هل هذا طلب ثانٍ أم نحتفظ بطلب واحد فقط؟ شكرًا، أتولييه لينا',
   ],
   replyDone: ['Message sent on WhatsApp', 'Message envoyé sur WhatsApp', 'أُرسلت الرسالة على واتساب'],
 } as const satisfies Dictionary;

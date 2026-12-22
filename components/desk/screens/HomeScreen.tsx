@@ -9,26 +9,17 @@ import { useCopy } from '@/lib/use-copy';
 import { productsCopy } from '@/content/desk/products';
 import { aiCopy } from '@/content/desk/assistant';
 import { homeCopy } from '@/content/desk/home';
-import { customerById, PRODUCTS, productById, VISITS } from '@/lib/desk/data';
-import { confirmQueue, dayTotals, ordersOf, pixelOn, soldBy, stockOf, useDesk } from '@/lib/desk/store';
+import { STORE_TRADES } from '@/components/landing/data/store-demo';
+import { customerById, PIXELS } from '@/lib/desk/data';
+import { confirmQueue, dayTotals, liveSiteOf, ordersOf, pixelOn, productsOf, runningOut, useDesk, visitsOf } from '@/lib/desk/store';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { ActivityList } from '../ActivityList';
 import { useDeskUi } from '../DeskProvider';
 import { BASE } from '../nav';
-import { IcArrowNext, IcBag, IcBox, IcCheck, IcCopy, IcSparkle, IcTruck, IcWarning } from '../icons-extra';
+import { IcArrowNext, IcBag, IcBox, IcCheck, IcCopy, IcExternal, IcSparkle, IcTruck, IcWarning } from '../icons-extra';
 import { btn, fill, money, num, pct, Screen, Spark, Thumb, useNow, useToast, runsOutText } from '../ui';
 
-function Need({
-  icon,
-  title,
-  text,
-  action,
-}: {
-  icon: ReactNode;
-  title: string;
-  text: string;
-  action: ReactNode;
-}) {
+function Need({ icon, title, text, action }: { icon: ReactNode; title: string; text: string; action: ReactNode }) {
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2.5 py-3.5">
       <span className="grid size-10 flex-none place-items-center rounded-xl bg-white text-slate shadow-[0_0_0_1px_var(--color-line)]">{icon}</span>
@@ -38,6 +29,41 @@ function Need({
       </span>
       <span className="flex-none max-sm:ms-14">{action}</span>
     </li>
+  );
+}
+
+/** A store with nothing in it yet: say what it sells and MARSA builds it. */
+function FreshStart({ onAsk }: { onAsk: (what: string) => void }) {
+  const { c, lang } = useCopy(homeCopy);
+  const [text, setText] = useState('');
+  return (
+    <section>
+      <h2 className="text-[20px] font-semibold tracking-[-0.01em]">{c.freshT}</h2>
+      <p className="mt-1.5 max-w-[60ch] text-[15.5px] text-slate">{c.freshP}</p>
+      <form
+        className="mt-5 flex max-w-[620px] items-center gap-2 rounded-xl border border-edge bg-white p-1.5 focus-within:border-brand"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (text.trim()) onAsk(text.trim());
+        }}
+      >
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={c.freshPh} aria-label={c.freshT} className="h-10 min-w-0 flex-1 bg-transparent px-3 text-[16px] outline-none" />
+        <button type="submit" disabled={!text.trim()} className={btn('primary')}>
+          <IcSparkle size={16} />
+          {c.freshA}
+        </button>
+      </form>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {STORE_TRADES.map((t) => (
+          <button key={t.domain} type="button" onClick={() => onAsk(tr(t.label, lang))} className="h-10 rounded-full border border-line bg-white px-4 text-[14.5px] hover:border-ink/30">
+            {tr(t.label, lang)}
+          </button>
+        ))}
+      </div>
+      <SmartLink href="/editor" className="mt-4 inline-block text-[14px] text-muted no-underline hover:text-ink">
+        {c.freshOwn}
+      </SmartLink>
+    </section>
   );
 }
 
@@ -69,17 +95,21 @@ export function HomeScreen() {
   const queue = confirmQueue(orders);
   const ready = orders.filter((o) => o.status === 'ready');
   const dup = orders.find((o) => o.duplicateOf && o.status === 'toConfirm');
-  const noPhoto = PRODUCTS.filter((p) => p.missing.includes('photo'));
-  const caftan = stockOf(s, 'p2');
+  const products = productsOf(s);
+  const noPhoto = products.filter((p) => p.missing.includes('photo'));
   // Same forecast as the Stock tab: last 7 days of sales.
-  const caftanSold = soldBy(orders, 7).p2 ?? 0;
-  const caftanDays = caftanSold ? caftan / (caftanSold / 7) : Infinity;
-  const caftanWhen = runsOutText(caftan, caftanSold, {
-    soldOut: tr(productsCopy.soldOut, lang),
-    notSelling: tr(productsCopy.notSelling, lang),
-    runsOut: tr(productsCopy.runsOut, lang),
-    runsOut1: tr(productsCopy.runsOut1, lang),
-  });
+  const soon = runningOut(s)[0];
+  const soonWhen = soon
+    ? runsOutText(soon.p.stock, soon.sold, {
+        soldOut: tr(productsCopy.soldOut, lang),
+        notSelling: tr(productsCopy.notSelling, lang),
+        runsOut: tr(productsCopy.runsOut, lang),
+        runsOut1: tr(productsCopy.runsOut1, lang),
+      })
+    : '';
+  const visits = visitsOf(s);
+  const live = !!liveSiteOf(s);
+  const shopHref = `/${lang}/shop?store=${deskStore(state).slug}`;
   const store = deskStore(state);
 
   // Series for the sparklines, oldest first.
@@ -89,19 +119,18 @@ export function HomeScreen() {
 
   const hour = now ? new Date(now).getHours() : null;
   const greet = hour === null ? c.hello : hour < 12 ? c.morning : hour < 18 ? c.afternoon : c.evening;
-  const dateLine = now
-    ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-DZ-u-nu-latn' : lang === 'fr' ? 'fr-DZ' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(now)
-    : '\u00a0';
+  const dateLine = now ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-DZ-u-nu-latn' : lang === 'fr' ? 'fr-DZ' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(now) : '\u00a0';
 
-  const pixelsDone = pixelOn(s, 'snapchat') || pixelOn(s, 'google');
+  const pixelsDone = s.sample ? pixelOn(s, 'snapchat') || pixelOn(s, 'google') : PIXELS.some((p) => pixelOn(s, p.id));
   const steps = [
-    ['st1', true],
-    ['st2', true],
-    ['st3', true],
-    ['st4', true],
-    ['st5', pixelsDone],
-    ['st6', true],
+    ['st1', s.sample || !!s.site, '/editor'],
+    ['st2', products.length > 0, `${BASE}/products`],
+    ['st3', s.couriers.length > 0, `${BASE}/delivery?tab=couriers`],
+    ['st4', !!s.waMode, `${BASE}/settings?tab=whatsapp`],
+    ['st5', pixelsDone, `${BASE}/marketing?tab=pixels`],
+    ['st6', live, '/editor'],
   ] as const;
+  const fresh = !s.sample && !s.site && !products.length;
   const doneCount = steps.filter(([, d]) => d).length;
 
   const needs: ReactNode[] = [];
@@ -111,7 +140,9 @@ export function HomeScreen() {
         key="confirm"
         icon={<IcBag size={19} />}
         title={fill(c.nConfirmT, { n: queue.length })}
-        text={fill(c.nConfirmP, { k: queue.filter((o) => o.wa === 'noReply').length })}
+        text={fill(c.nConfirmP, {
+          k: queue.filter((o) => o.wa === 'noReply' || o.wa === 'toCall').length,
+        })}
         action={
           <SmartLink href={`${BASE}/orders/confirm`} className={btn('dark', 'sm')}>
             {c.nConfirmA}
@@ -134,15 +165,15 @@ export function HomeScreen() {
         }
       />,
     );
-  if (caftan > 0 && caftanDays <= 7)
+  if (soon)
     needs.push(
       <Need
         key="stock"
-        icon={<Thumb product={productById('p2')} size={40} className="rounded-xl" />}
-        title={fill(c.nStockT, { n: caftan })}
-        text={fill(c.nStockP, { w: caftanSold, when: caftanWhen })}
+        icon={<Thumb product={soon.p} size={40} className="rounded-xl" />}
+        title={fill(c.nStockT, { p: soon.p.name[lang], n: soon.p.stock })}
+        text={fill(c.nStockP, { w: soon.sold, when: soonWhen })}
         action={
-          <SmartLink href={`${BASE}/products?product=p2`} className={btn('ghost', 'sm')}>
+          <SmartLink href={`${BASE}/products?product=${soon.p.id}`} className={btn('ghost', 'sm')}>
             {c.nStockA}
           </SmartLink>
         }
@@ -163,19 +194,20 @@ export function HomeScreen() {
         }
       />,
     );
-  needs.push(
-    <Need
-      key="photo"
-      icon={<IcBox size={19} />}
-      title={fill(c.nPhotoT, { n: noPhoto.length })}
-      text={c.nPhotoP}
-      action={
-        <SmartLink href={`${BASE}/products?add=photo`} className={btn('ghost', 'sm')}>
-          {c.nPhotoA}
-        </SmartLink>
-      }
-    />,
-  );
+  if (noPhoto.length)
+    needs.push(
+      <Need
+        key="photo"
+        icon={<IcBox size={19} />}
+        title={fill(c.nPhotoT, { n: noPhoto.length })}
+        text={c.nPhotoP}
+        action={
+          <SmartLink href={`${BASE}/products?add=photo`} className={btn('ghost', 'sm')}>
+            {c.nPhotoA}
+          </SmartLink>
+        }
+      />,
+    );
 
   const deltaPct = (a: number, b: number) => (b ? `${a >= b ? '+' : ''}${pct((a - b) / b, lang)}` : undefined);
 
@@ -192,52 +224,83 @@ export function HomeScreen() {
 
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-10">
-          {/* morning brief */}
-          <section className="flex gap-3.5">
-            <span className="mt-0.5 grid size-8 flex-none place-items-center rounded-lg bg-brand-wash text-brand">
-              <IcSparkle size={17} />
-            </span>
-            <div>
-              <h2 className="text-[13px] font-medium text-brand">{c.brief}</h2>
-              <p className="mt-1 max-w-[62ch] text-[17px] leading-relaxed text-ink">
-                {queue.length || ready.length
-                  ? fill(c.briefTxt, { y: yest.orders, ys: money(yest.sales, lang), c: queue.length, r: ready.length }) +
-                    (caftan > 0 && caftanDays <= 7 ? fill(c.briefStock, { when: caftanWhen }) : '')
-                  : fill(c.briefDone, { s: money(today.sales, lang) })}
-              </p>
-            </div>
-          </section>
+          {fresh ? (
+            <FreshStart onAsk={(t) => ask(`${tr(aiCopy.sBuild, lang)}: ${t}`)} />
+          ) : (
+            <section className="flex gap-3.5">
+              <span className="mt-0.5 grid size-8 flex-none place-items-center rounded-lg bg-brand-wash text-brand">
+                <IcSparkle size={17} />
+              </span>
+              <div>
+                <h2 className="text-[13px] font-medium text-brand">{c.brief}</h2>
+                <p className="mt-1 max-w-[62ch] text-[17px] leading-relaxed text-ink">
+                  {!s.sample && !live
+                    ? c.briefBuilt
+                    : !orders.length
+                      ? c.briefLive
+                      : !s.sample && (queue.length || ready.length)
+                        ? fill(c.briefOrders, { c: queue.length, r: ready.length })
+                        : queue.length || ready.length
+                          ? fill(c.briefTxt, {
+                              y: yest.orders,
+                              ys: money(yest.sales, lang),
+                              c: queue.length,
+                              r: ready.length,
+                            }) + (soon ? fill(c.briefStock, { p: soon.p.name[lang], when: soonWhen }) : '')
+                          : fill(c.briefDone, { s: money(today.sales, lang) })}
+                </p>
+                {!s.sample &&
+                  !orders.length &&
+                  (live ? (
+                    <a href={shopHref} target="_blank" rel="noreferrer" className={cn(btn('dark'), 'mt-4')}>
+                      {c.openStore}
+                      <IcExternal size={15} />
+                    </a>
+                  ) : (
+                    <SmartLink href="/editor" className={cn(btn('primary'), 'mt-4')}>
+                      {c.openEditor}
+                    </SmartLink>
+                  ))}
+              </div>
+            </section>
+          )}
 
           {/* needs you */}
-          <section aria-labelledby="needs-h">
-            <h2 id="needs-h" className="flex items-baseline gap-2 text-[17px] font-semibold">
-              {c.needs}
-              <span className="text-[14px] font-normal text-muted tabular-nums">{needs.length}</span>
-            </h2>
-            {needs.length ? <ul className="mt-1 divide-y divide-line">{needs}</ul> : <p className="mt-3 text-muted">{c.allClear}</p>}
-          </section>
+          {(needs.length > 0 || orders.length > 0) && (
+            <section aria-labelledby="needs-h">
+              <h2 id="needs-h" className="flex items-baseline gap-2 text-[17px] font-semibold">
+                {c.needs}
+                <span className="text-[14px] font-normal text-muted tabular-nums">{needs.length}</span>
+              </h2>
+              {needs.length ? <ul className="mt-1 divide-y divide-line">{needs}</ul> : <p className="mt-3 text-muted">{c.allClear}</p>}
+            </section>
+          )}
 
           {/* today */}
-          <section aria-labelledby="today-h">
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 id="today-h" className="text-[17px] font-semibold">
-                {c.today}
-              </h2>
-              <SmartLink href={`${BASE}/analytics`} className="flex items-center gap-1 text-[14px] text-muted no-underline hover:text-ink">
-                {c.seeAnalytics}
-                <IcArrowNext size={15} />
-              </SmartLink>
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-5 sm:grid-cols-4">
-              <Kpi label={c.kOrders} value={num(today.orders, lang)} delta={deltaPct(today.orders, yest.orders)} data={days.map((d) => d.orders)} />
-              <Kpi label={c.kSales} value={money(today.sales, lang)} delta={deltaPct(today.sales, yest.sales)} data={days.map((d) => d.sales)} />
-              <Kpi label={c.kProfit} value={money(today.profit, lang)} data={days.map((d) => d.profit)} />
-              <Kpi label={c.kVisits} value={num(VISITS[VISITS.length - 1]!, lang)} data={VISITS} />
-            </div>
-            <p className="mt-4 text-[13px] text-muted">
-              {c.kConfirm}: <span className="font-medium text-ink tabular-nums">{pct(confirmRate, lang)}</span>
-            </p>
-          </section>
+          {(orders.length > 0 || visits.some(Boolean)) && (
+            <section aria-labelledby="today-h">
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 id="today-h" className="text-[17px] font-semibold">
+                  {c.today}
+                </h2>
+                <SmartLink href={`${BASE}/analytics`} className="flex items-center gap-1 text-[14px] text-muted no-underline hover:text-ink">
+                  {c.seeAnalytics}
+                  <IcArrowNext size={15} />
+                </SmartLink>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-5 sm:grid-cols-4">
+                <Kpi label={c.kOrders} value={num(today.orders, lang)} delta={deltaPct(today.orders, yest.orders)} data={days.map((d) => d.orders)} />
+                <Kpi label={c.kSales} value={money(today.sales, lang)} delta={deltaPct(today.sales, yest.sales)} data={days.map((d) => d.sales)} />
+                <Kpi label={c.kProfit} value={money(today.profit, lang)} data={days.map((d) => d.profit)} />
+                <Kpi label={c.kVisits} value={num(visits[visits.length - 1]!, lang)} data={visits} />
+              </div>
+              {last7.length > 0 && (
+                <p className="mt-4 text-[13px] text-muted">
+                  {c.kConfirm}: <span className="font-medium text-ink tabular-nums">{pct(confirmRate, lang)}</span>
+                </p>
+              )}
+            </section>
+          )}
         </div>
 
         <aside className="flex flex-col gap-8">
@@ -255,18 +318,31 @@ export function HomeScreen() {
               </div>
               {steps
                 .filter(([, d]) => !d)
-                .map(([k]) => (
-                  <div key={k} className="mt-4">
-                    <p className="text-[14.5px] font-medium">{c[k]}</p>
-                    <p className="mt-0.5 text-[13.5px] text-muted">{c.st5P}</p>
-                    <SmartLink href={`${BASE}/marketing?tab=pixels`} className={cn(btn('dark', 'sm'), 'mt-3')}>
-                      {c.st5A}
+                .map(([k, , href], i) =>
+                  s.sample ? (
+                    <div key={k} className="mt-4">
+                      <p className="text-[14.5px] font-medium">{c[k]}</p>
+                      <p className="mt-0.5 text-[13.5px] text-muted">{c.st5P}</p>
+                      <SmartLink href={href} className={cn(btn('dark', 'sm'), 'mt-3')}>
+                        {c.st5A}
+                      </SmartLink>
+                    </div>
+                  ) : (
+                    <SmartLink
+                      key={k}
+                      href={href}
+                      className={cn('flex items-center justify-between gap-3 border-b border-line py-2.5 text-[14.5px] text-ink no-underline last-of-type:border-0 hover:text-brand', !i && 'mt-2')}
+                    >
+                      {c[k]}
+                      <IcArrowNext size={15} className="text-muted" />
                     </SmartLink>
-                  </div>
-                ))}
-              <button type="button" onClick={() => setShowSteps((v) => !v)} className="mt-3 text-[13px] text-muted hover:text-ink">
-                {showSteps ? c.hideDone : c.showDone}
-              </button>
+                  ),
+                )}
+              {doneCount > 0 && (
+                <button type="button" onClick={() => setShowSteps((v) => !v)} className="mt-3 text-[13px] text-muted hover:text-ink">
+                  {showSteps ? c.hideDone : c.showDone}
+                </button>
+              )}
               {showSteps && (
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {steps
@@ -286,7 +362,7 @@ export function HomeScreen() {
           <section>
             <h2 className="text-[15px] font-semibold">{c.share}</h2>
             <div className="mt-2.5 flex items-center gap-2 rounded-lg bg-white py-1.5 ps-3 pe-1.5 shadow-[0_0_0_1px_var(--color-line)]">
-              <span className="size-2 flex-none rounded-full bg-success" title={c.live} />
+              <span className={cn('size-2 flex-none rounded-full', live ? 'bg-success' : 'bg-track')} title={live ? c.live : c.notLive} />
               <span dir="ltr" className="min-w-0 flex-1 truncate text-[14px]">
                 {store.slug + STORE_DOMAIN}
               </span>
@@ -309,17 +385,19 @@ export function HomeScreen() {
           </section>
 
           {/* activity */}
-          <section>
-            <div className="flex items-baseline justify-between">
-              <h2 className="text-[15px] font-semibold">{c.activity}</h2>
-              <SmartLink href={`${BASE}/assistant?tab=activity`} className="text-[13.5px] text-muted no-underline hover:text-ink">
-                {c.allActivity}
-              </SmartLink>
-            </div>
-            <div className="mt-1">
-              <ActivityList limit={5} />
-            </div>
-          </section>
+          {s.activity.length > 0 && (
+            <section>
+              <div className="flex items-baseline justify-between">
+                <h2 className="text-[15px] font-semibold">{c.activity}</h2>
+                <SmartLink href={`${BASE}/assistant?tab=activity`} className="text-[13.5px] text-muted no-underline hover:text-ink">
+                  {c.allActivity}
+                </SmartLink>
+              </div>
+              <div className="mt-1">
+                <ActivityList limit={5} />
+              </div>
+            </section>
+          )}
         </aside>
       </div>
       {toastNode}

@@ -22,7 +22,7 @@ export function PlanOptions({
   const limits = (id: PlanId) => {
     const l = PLAN_LIMITS[id];
     return [
-      l.orders === null ? c.unlOrders : `${n(l.orders)} ${c.limOrders}`,
+      c.unlOrders,
       `${n(l.team)} ${c.limTeam}`,
       `${n(l.assistant)} ${c.limAi}`,
       `${n(l.aiImages)} ${c.limImg}`,

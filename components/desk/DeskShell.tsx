@@ -6,45 +6,35 @@ import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/cn';
 import { tr } from '@/lib/i18n';
 import { localizeHref } from '@/lib/lang-context';
-import { demo, deskStore, initialsOf } from '@/lib/demo-store';
+import { demo, deskStore, initialsOf, useDemo } from '@/lib/demo-store';
 import { ROUTES, STORE_DOMAIN } from '@/lib/site';
 import { useCopy } from '@/lib/use-copy';
-import { PLAN_LIMITS, planNames } from '@/content/common';
-import { aiCopy } from '@/content/desk/assistant';
+import { planNames } from '@/content/common';
 import { orderStatusCopy } from '@/content/desk/orders';
 import { shellCopy } from '@/content/desk/shell';
-import { CUSTOMERS, PRODUCTS, customerById } from '@/lib/desk/data';
-import { ordersOf, usageOf, useDesk } from '@/lib/desk/store';
+import { customerById } from '@/lib/desk/data';
+import { customersOf, landingPagesOf, limitsOf, ordersOf, productsOf, usageOf, useDesk, waLimit } from '@/lib/desk/store';
 import { wilayaName } from '@/lib/desk/wilayas';
 import { Logo } from '@/components/brand/Logo';
 import { AccountMenu } from '@/components/layout/AccountMenu';
 import { SmartLink } from '@/components/ui/SmartLink';
-import { AssistantPanel, screenOf } from './AssistantPanel';
+import { activityText } from './ActivityList';
+import { AssistantPanel, chipsFor, screenOf } from './AssistantPanel';
 import { DeskProvider, useDeskUi, type ScreenId } from './DeskProvider';
 import { BASE, NAV, NAV_FOOT } from './nav';
 import { Popover } from './Popover';
-import {
-  IcArrowNext,
-  IcBag,
-  IcBell,
-  IcBox,
-  IcChevronDown,
-  IcExternal,
-  IcHome,
-  IcMore,
-  IcPlus,
-  IcSearch,
-  IcSparkle,
-  IcUsers,
-} from './icons-extra';
-import { Kbd, Meter, money, num, StatusTag, Thumb } from './ui';
+import { IcArrowNext, IcBag, IcBell, IcBox, IcChevronDown, IcExternal, IcHome, IcMore, IcPlus, IcSearch, IcSparkle, IcUsers } from './icons-extra';
+import { ago, Kbd, Meter, money, num, StatusTag, Thumb, useHydrated, useNow } from './ui';
 
 const TINTS = ['#0B1533', '#2F5BFF', '#5B6787', '#1F7A4D', '#8A5A00'];
 
 function StoreSwitcher({ compact }: { compact?: boolean }) {
   const { c, lang, demo: state } = useCopy(shellCopy);
   const store = deskStore(state);
-  const i = Math.max(0, state.stores.findIndex((s) => s.slug === store.slug));
+  const i = Math.max(
+    0,
+    state.stores.findIndex((s) => s.slug === store.slug),
+  );
   return (
     <Popover
       label={c.switchStore}
@@ -75,7 +65,8 @@ function StoreSwitcher({ compact }: { compact?: boolean }) {
                 if (s.status !== 'noplan') demo.openStore(s.slug);
                 close();
               }}
-              className={cn('flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-start hover:bg-mist', s.slug === store.slug && 'bg-mist')}>
+              className={cn('flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-start hover:bg-mist', s.slug === store.slug && 'bg-mist')}
+            >
               <span className="grid size-7 flex-none place-items-center rounded-md text-[11px] font-semibold text-white" style={{ background: TINTS[k % TINTS.length] }}>
                 {initialsOf(s.name)}
               </span>
@@ -166,12 +157,12 @@ function UsageButton() {
   const { c, lang } = useCopy(shellCopy);
   const s = useDesk();
   const u = usageOf(s);
-  const L = PLAN_LIMITS.Growth;
+  const L = limitsOf(s);
   const rows = [
     ['uOrders', u.orders, L.orders],
     ['uAssistant', u.assistant, L.assistant],
     ['uImages', u.aiImages, L.aiImages],
-    ['uWhatsapp', u.whatsapp, L.whatsapp],
+    ['uWhatsapp', u.whatsapp, waLimit(s, L.whatsapp)],
     ['uPages', u.landingPages, L.landingPages],
   ] as const;
   const top = Math.max(...rows.map(([, v, m]) => (m ? v / m : 0)));
@@ -206,9 +197,9 @@ function UsageButton() {
               </div>
               <Meter value={v} max={m} />
               {k === 'uWhatsapp' && m && v / m >= 0.8 && (
-                <button type="button" className="self-start text-[13px] font-medium text-brand hover:underline">
+                <SmartLink href={`${BASE}/billing`} className="self-start text-[13px] font-medium text-brand no-underline hover:underline">
                   {c.buyPack}
-                </button>
+                </SmartLink>
               )}
             </div>
           ))}
@@ -222,15 +213,35 @@ function UsageButton() {
 }
 
 function Bell() {
-  const { c } = useCopy(shellCopy, { personalized: true });
-  const [read, setRead] = useState(false);
+  const { c, lang } = useCopy(shellCopy);
+  const s = useDesk();
+  const now = useNow();
+  const [readAt, setReadAt] = useState(0);
+  const pages = landingPagesOf(s);
+  // What customers did in the demo store, then the sample store's own notifications.
   const items = [
-    ['n1', 't1'],
-    ['n2', 't2'],
-    ['n3', 't3'],
-    ['n4', 't4'],
-    ['n5', 't5'],
-  ] as const;
+    ...s.activity
+      .filter((a) => a.by === 'customer')
+      .slice(0, 6)
+      .map((a) => ({
+        id: a.id,
+        text: activityText(a, lang, pages),
+        t: ago(a.at, lang, now),
+        unread: a.at > readAt,
+      })),
+    ...(s.sample
+      ? (
+          [
+            ['n1', 't1'],
+            ['n2', 't2'],
+            ['n3', 't3'],
+            ['n4', 't4'],
+            ['n5', 't5'],
+          ] as const
+        ).map(([n, t], i) => ({ id: n as string, text: c[n], t: c[t], unread: !readAt && i < 3 }))
+      : []),
+  ];
+  const read = !items.some((x) => x.unread);
   return (
     <Popover
       label={c.notifications}
@@ -246,15 +257,16 @@ function Bell() {
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-2.5 pt-1.5 pb-2">
             <p className="text-[15px] font-semibold">{c.notifications}</p>
-            <button type="button" onClick={() => setRead(true)} className="text-[12.5px] text-brand hover:underline">
+            <button type="button" onClick={() => setReadAt(Date.now())} className="text-[12.5px] text-brand hover:underline">
               {c.markRead}
             </button>
           </div>
-          {items.map(([n, t], i) => (
-            <div key={n} className="flex gap-2.5 rounded-lg px-2.5 py-2 hover:bg-mist">
-              <span className={cn('mt-2 size-1.5 flex-none rounded-full', !read && i < 3 ? 'bg-brand' : 'bg-transparent')} />
-              <span className="min-w-0 flex-1 text-[13.5px] leading-snug">{c[n]}</span>
-              <span className="text-[12px] whitespace-nowrap text-faint">{c[t]}</span>
+          {!items.length && <p className="px-2.5 pb-3 text-[13.5px] text-muted">{c.noNotif}</p>}
+          {items.map((x) => (
+            <div key={x.id} className="flex gap-2.5 rounded-lg px-2.5 py-2 hover:bg-mist">
+              <span className={cn('mt-2 size-1.5 flex-none rounded-full', x.unread ? 'bg-brand' : 'bg-transparent')} />
+              <span className="min-w-0 flex-1 text-[13.5px] leading-snug">{x.text}</span>
+              <span className="text-[12px] whitespace-nowrap text-faint">{x.t}</span>
             </div>
           ))}
         </div>
@@ -313,10 +325,25 @@ function AskBar() {
       });
     }
     const pages: Row[] = [...NAV, ...NAV_FOOT]
-      .map((n): Row => ({ key: n.id, icon: <n.Icon size={17} className="text-muted" />, label: c[n.id], run: () => go(n.href) }))
+      .map((n): Row => ({
+        key: n.id,
+        icon: <n.Icon size={17} className="text-muted" />,
+        label: c[n.id],
+        run: () => go(n.href),
+      }))
       .concat([
-        { key: 'confirm', icon: <IcBag size={17} className="text-muted" />, label: tr(orderStatusCopy.toConfirm, lang), run: () => go(`${BASE}/orders/confirm`) },
-        { key: 'editor', icon: <IcHome size={17} className="text-muted" />, label: lang === 'ar' ? 'محرّر المتجر' : lang === 'fr' ? 'Éditeur de boutique' : 'Store editor', run: () => go('/editor') },
+        {
+          key: 'confirm',
+          icon: <IcBag size={17} className="text-muted" />,
+          label: tr(orderStatusCopy.toConfirm, lang),
+          run: () => go(`${BASE}/orders/confirm`),
+        },
+        {
+          key: 'editor',
+          icon: <IcHome size={17} className="text-muted" />,
+          label: lang === 'ar' ? 'محرّر المتجر' : lang === 'fr' ? 'Éditeur de boutique' : 'Store editor',
+          run: () => go('/editor'),
+        },
       ])
       .filter((r) => !term || String(r.label).toLowerCase().includes(term));
     if (pages.length) out.push({ title: c.goTo, rows: term ? pages.slice(0, 4) : pages.slice(0, 6) });
@@ -340,15 +367,27 @@ function AskBar() {
         }
         if (found.length >= 4) break;
       }
-      for (const p of PRODUCTS) {
+      for (const p of productsOf(s)) {
         if (found.length >= 7) break;
         if (`${p.name.en} ${p.name.fr} ${p.name.ar}`.toLowerCase().includes(term))
-          found.push({ key: p.id, icon: <Thumb product={p} size={22} />, label: p.name[lang], hint: money(p.price, lang), run: () => go(`${BASE}/products?product=${p.id}`) });
+          found.push({
+            key: p.id,
+            icon: <Thumb product={p} size={22} />,
+            label: p.name[lang],
+            hint: money(p.price, lang),
+            run: () => go(`${BASE}/products?product=${p.id}`),
+          });
       }
-      for (const cu of CUSTOMERS) {
+      for (const cu of customersOf(s)) {
         if (found.length >= 9) break;
         if (cu.name.toLowerCase().includes(term) && !found.some((f) => String(f.key).startsWith('MR')))
-          found.push({ key: cu.id, icon: <IcUsers size={17} className="text-muted" />, label: cu.name, hint: wilayaName(cu.wilaya, lang), run: () => go(`${BASE}/customers?customer=${cu.id}`) });
+          found.push({
+            key: cu.id,
+            icon: <IcUsers size={17} className="text-muted" />,
+            label: cu.name,
+            hint: wilayaName(cu.wilaya, lang),
+            run: () => go(`${BASE}/customers?customer=${cu.id}`),
+          });
       }
       if (found.length) out.push({ title: c.found, rows: found });
     }
@@ -412,18 +451,18 @@ function AskBar() {
             <div className="px-2.5 pt-2 pb-3">
               <p className="pb-2 text-[12px] text-muted">{c.tryAsk}</p>
               <div className="flex flex-wrap gap-2">
-                {(['sShip', 'sSales', 'sLanding'] as const).map((k) => (
+                {chipsFor('home', s, lang).map((x) => (
                   <button
-                    key={k}
+                    key={x}
                     type="button"
                     onClick={() => {
                       setAskOpen(false);
-                      ask(tr(aiCopy[k], lang));
+                      ask(x);
                     }}
                     className="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[13.5px] hover:border-brand/40 hover:bg-brand-wash"
                   >
                     <IcSparkle size={14} className="text-brand" />
-                    {tr(aiCopy[k], lang)}
+                    {x}
                   </button>
                 ))}
               </div>
@@ -467,7 +506,7 @@ function AskBar() {
 // ---------- top bar and phone tab bar ----------
 
 function TopBar() {
-  const { c, demo: state } = useCopy(shellCopy);
+  const { c, lang, demo: state } = useCopy(shellCopy);
   const { setAskOpen, panelOpen, setPanelOpen } = useDeskUi();
   const store = deskStore(state);
   return (
@@ -489,8 +528,9 @@ function TopBar() {
       </button>
       <div className="ms-auto flex items-center gap-1">
         <a
-          href={`https://${store.slug}${STORE_DOMAIN}`}
-          onClick={(e) => e.preventDefault()}
+          href={`/${lang}/shop?store=${store.slug}`}
+          target="_blank"
+          rel="noreferrer"
           className="hidden h-9 items-center gap-1.5 rounded-lg px-2.5 text-[14px] text-slate no-underline hover:bg-white hover:text-ink lg:flex"
         >
           {c.viewStore}
@@ -534,7 +574,12 @@ function PhoneTabs() {
           <div className="absolute inset-x-0 bottom-[64px] rounded-t-2xl bg-white p-3 pb-4 animate-[fade-in_.15s_ease-out_both]" onClick={(e) => e.stopPropagation()}>
             <div className="grid grid-cols-3 gap-1">
               {rest.map((n) => (
-                <SmartLink key={n.id} href={n.href} onClick={() => setMore(false)} className="flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-center text-[13px] text-ink no-underline hover:bg-mist">
+                <SmartLink
+                  key={n.id}
+                  href={n.href}
+                  onClick={() => setMore(false)}
+                  className="flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-center text-[13px] text-ink no-underline hover:bg-mist"
+                >
                   <n.Icon size={21} className="text-slate" />
                   {c[n.id]}
                 </SmartLink>
@@ -589,8 +634,12 @@ function Frame({ children }: { children: ReactNode }) {
 }
 
 export function DeskShell({ children }: { children: ReactNode }) {
+  // Every number here comes from the browser's own data, so nothing is drawn before it is read.
+  const ready = useHydrated();
+  const { slug } = deskStore(useDemo());
+  if (!ready) return <div className="min-h-svh bg-canvas" />;
   return (
-    <DeskProvider>
+    <DeskProvider key={slug}>
       <Frame>{children}</Frame>
     </DeskProvider>
   );

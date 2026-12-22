@@ -311,7 +311,6 @@ export const landingCopy = {
   lProfit: ['Profit', 'Bénéfice', 'الربح'],
   lVisits: ['Visits', 'Visites', 'الزيارات'],
   lConv: ['Conversion', 'Conversion', 'نسبة التحويل'],
-  limOrders: ['orders a month', 'commandes par mois', 'طلب في الشهر'],
   limTeam: ['team members', 'membres d’équipe', 'أعضاء في الفريق'],
   limPages: ['landing pages', 'pages de vente', 'صفحات بيع'],
   limAi: ['assistant requests a month', 'demandes à l’assistant par mois', 'طلب للمساعد في الشهر'],
